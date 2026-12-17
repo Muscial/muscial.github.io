@@ -1,14 +1,8 @@
 // Draw in the same coordinate space as the coast, before camera motion.
 (() => {
   'use strict';
-  const {sin,cos,pow,PI,min,max,abs} = Math;
+  const {sin,pow,PI,min,max} = Math;
   const tau=2*PI;
-  const clouds=new Image();
-  clouds.decoding='async';
-  clouds.fetchPriority='low';
-  clouds.onload=()=>document.dispatchEvent(new Event('cloudready'));
-  // Leave the first network requests to the portrait, fonts and skyline.
-  window.addEventListener('load',()=>{clouds.src='assets/harbor/clouds.webp'},{once:true});
   const dimensions={night:[2880,1620],day:[3072,1728]};
   const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   function haze(color) {
@@ -28,29 +22,6 @@
   const amber=haze('#ff963d'), ice=haze('#53caff'), rose=haze('#ff6eaa');
   function shine(c,stamp,x,y,r,k=1) {
     c.drawImage(stamp,x-r,y-r*k,2*r,2*r*k);
-  }
-  const cloudBanks={
-    day:[[.385,.228,.248,.75,98],[.177,.388,.326,.65,136],[.613,.472,.23,.42,84],[.828,.15,.32,.45,111]],
-    night:[[.137,.46,.26,.59,128],[.354,.556,.207,.61,111],[.632,.531,.192,.55,140],[.883,.49,.285,.62,118]]
-  };
-  function drift(c,sky,t,left,span,h,vertical,alpha){
-    if (!clouds.naturalWidth)return;
-    const row=sky==='day'?0:2;
-    let i=0;
-    for (const [x,y,size,strength,period] of cloudBanks[sky]){
-      const travel=(x+1.46*t/period+.23)%1.46-.23;
-      const w=size*span*(vertical?1.31:1);
-      const height=w*[.21,.123,.16,.264][i];
-      const px=left+travel*span;
-      const py=h*(y*(vertical?.63:1)+.005*sin(t*.18+i));
-      c.globalAlpha=alpha*strength*(sky==='day'?.76:.65);
-      c.save();
-      c.translate(px,py);
-      if (i++%2)c.scale(-1,1);
-      c.drawImage(clouds,0,row*186+1,672,184,-w/2,-height/2,w,height);
-      c.restore();
-    }
-    c.globalAlpha=alpha;
   }
   // Two curved ion trails separate into blue and coral filaments.
   function streak(c,x,y,length,angle,size,opacity,warm,t) {
@@ -230,7 +201,6 @@
     if(sky==='evening')return;
     const a=c.globalAlpha;
     c.save();
-    drift(c,sky,t,left,span,h,vertical,a);
     if(sky==='night'){
       comets(c,t,left+(vertical?.044*span:0),span,vertical?.635*h:h,a);
       bridge(c,t,left,span,h,a,vertical);

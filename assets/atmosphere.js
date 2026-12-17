@@ -238,6 +238,7 @@
     if (paint) {
       lastPaint=now;
       if(sky==='evening')window.paintRail?.(elapsed);
+      else window.paintWind?.(sky,elapsed);
       reflections(elapsed);
       ctx.save();
       ctx.globalAlpha=clamp((elapsed-changed)*1.85);
@@ -311,7 +312,6 @@
   reduced.addEventListener('change',e=>setMotion(e.matches));
   toggle.onclick=()=>setMotion(!paused);
   new ResizeObserver(fit).observe(scene);
-  document.addEventListener('cloudready',()=>{if(paused && width)still()});
   skyChange();
   changed=-2;
   setMotion(paused);

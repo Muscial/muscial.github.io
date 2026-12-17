@@ -83,6 +83,17 @@ nav a:is(:hover,[aria-current]):after{transform:scaleX(1)}
 .sky-frame.night{background:linear-gradient(#061334,#165cc6 45%,#da98c6 71%,#0f3863 76%,#09102a)}
 .sky-frame.day{background:linear-gradient(#2363a6,#80cee0 63%,#2889ad 66%,#d6aa89)}
 .sky-frame.evening{background:linear-gradient(#362155,#c9587a 44%,#ffb35f 66%,#893666 75%,#241d49)}
+/* Three registered layers from the original coast artwork. The lower edge
+   of the cloud pass stays anchored behind the stationary shoreline. */
+.cloud-view{position:absolute;inset:0;opacity:0;overflow:hidden;transition:opacity .4s ease-out}
+.cloud-view.ready{opacity:1}
+.cloud-view .cloud-paint{position:absolute;left:0;top:0;width:100%}
+.day .cloud-paint{height:64.00463%}
+.night .cloud-paint{height:74.56791%}
+.cloud-paint .main-cloud{left:-10%;width:120%;transform-origin:50% 100%}
+.cloud-paint .fixed-shore{top:auto}
+.day .fixed-shore{height:31.64557%}
+.night .fixed-shore{height:31.45695%}
 .rail-art,.rail-scene{position:absolute;inset:0;overflow:hidden}
 .rail-scene{opacity:0;transition:opacity .36s ease-out}
 .rail-scene.ready{opacity:1}
@@ -363,6 +374,11 @@ dialog[open]{animation:slide .55s var(--ease)}
   .sky-frame.day{left:0;transform:none}
   .sky-frame.night{left:60%;transform:translateX(-53%)}
   .sky-frame.evening{width:max(136%,86svh);left:50%;transform:translateX(-55%);background:linear-gradient(180deg,#371328,#22132e)}
+  /* Match the 1960 × 2200 crop used by the static mobile paintings. */
+  .day .cloud-paint{width:156.73469%;height:50.27273%;top:-5.09091%}
+  .night .cloud-paint{width:146.93878%;height:54.90909%;top:-9.36364%;left:-14.38776%}
+  /* Bring the existing left bank into the narrow crop, behind the town. */
+  .night .main-cloud{left:3%}
   .sky-frame.evening:before{content:"";position:absolute;inset:51% 0 0;background:linear-gradient(transparent,#220f29a6 60%,#180f28e0),url(harbor/rail-tide.webp) center / 100% 100%}
   .rail-art{height:60%;mask-image:linear-gradient(#000 89%,transparent)}
   [data-sky=evening] .shade{background:linear-gradient(#180d3773,transparent 19%,transparent 62%,#120f268c),radial-gradient(ellipse 82% 21% at 32% 26%,#3716299e,transparent)}
