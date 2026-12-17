@@ -1,0 +1,138 @@
+{
+  "posts": [
+    {
+      "id": "summer",
+      "title": "盛夏有风",
+      "subtitle": "Summer Breeze",
+      "date": "2026-08-16",
+      "location": "山坡花田",
+      "category": "户外写真",
+      "body": "风是从坡下来的。先是几朵橙色的小花低下了头，随后，白衬衫的下摆也跟着鼓起来。\n\n她本来想把头发别到耳后，手伸到一半，又笑着放了下来。最喜欢的就是那一刻。头发往左，花往右，只有她安静地站在夏天里。",
+      "images": [
+        {
+          "src": "photos/summer-1.webp",
+          "alt": "风吹过山坡，白衣女子站在橙黄色的花丛里"
+        },
+        {
+          "src": "photos/summer-2.webp",
+          "alt": "逆光里转身的长发与金色草地"
+        },
+        {
+          "src": "photos/summer-3.webp",
+          "alt": "白裙旁盛开的粉紫色小花"
+        }
+      ]
+    },
+    {
+      "id": "cherry",
+      "title": "樱花落在肩上",
+      "subtitle": "Sakura Days",
+      "date": "2026-04-05",
+      "location": "樱花小径",
+      "category": "双人写真",
+      "body": "他们说，来这里散步的时候，常常一人带一部相机。翻完两本相册，里面只有对方，找不到一张合照。\n\n于是，今天的最后一张，把两部相机都放到了一旁。他们在树下坐了很久，聊起第一次见面时，谁先开了口。",
+      "images": [
+        {
+          "src": "photos/cherry-1.webp",
+          "alt": "短发女子手持相机，在樱花树下回头"
+        },
+        {
+          "src": "photos/cherry-2.webp",
+          "alt": "花枝间抬手拨开额发的女子"
+        },
+        {
+          "src": "photos/cherry-3.webp",
+          "alt": "坐在樱花树下交谈的两个人"
+        }
+      ]
+    },
+    {
+      "id": "tide",
+      "title": "潮汐之间",
+      "subtitle": "At the Seaside",
+      "date": "2025-10-12",
+      "location": "海岸线",
+      "category": "户外写真",
+      "body": "海水把沙滩上的脚印一排排擦掉。她沿着水线走，偶尔停下，等浪追上脚背。\n\n太阳越低，海面越亮。对着光拍过去，发丝边上有一圈细细的金色。直到那圈光也消失了，我们才往回走。",
+      "images": [
+        {
+          "src": "photos/tide-1.webp",
+          "alt": "穿碎花裙的女子在夕阳下低头看海"
+        },
+        {
+          "src": "photos/tide-2.webp",
+          "alt": "迎着浪花走进浅水的白衣背影"
+        },
+        {
+          "src": "photos/tide-3.webp",
+          "alt": "手扶帽檐望向海浪的背影"
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "title": "树影来信",
+      "subtitle": "Dear Sunshine",
+      "date": "2025-09-21",
+      "location": "街角长椅",
+      "category": "日常肖像",
+      "body": "楼下有一张长椅。午后两点，树影刚好走到长椅的中间。\n\n她把包和相机放在手边，侧过头去，听身后两棵树说话。后来在花店门前，又遇见了那束落在肩膀上的光。",
+      "images": [
+        {
+          "src": "photos/window-1.webp",
+          "alt": "树影间，白衣女子坐在长椅上"
+        },
+        {
+          "src": "photos/window-2.webp",
+          "alt": "暮色里手捧白色满天星的侧影"
+        }
+      ]
+    },
+    {
+      "id": "sunflowers",
+      "title": "向阳的日子",
+      "subtitle": "Sunflower Diary",
+      "date": "2025-08-02",
+      "location": "向日葵田",
+      "category": "日常肖像",
+      "body": "从小路看过去，向日葵几乎一样高。真正钻进去才知道，花盘有的大过草帽，有的刚好遮住一只眼睛。\n\n趁还有一点太阳，交换了手里的相机。那天相纸上留下的第一张照片，拍的是正在拍照的人。",
+      "images": [
+        {
+          "src": "photos/sunflowers-1.webp",
+          "alt": "戴草帽的女子走在向日葵之间"
+        },
+        {
+          "src": "photos/sunflowers-2.webp",
+          "alt": "花田里被阳光照亮的侧脸"
+        },
+        {
+          "src": "photos/sunflowers-3.webp",
+          "alt": "拿着白色相机站在向日葵田中的女子"
+        },
+        {
+          "src": "photos/sunflowers-4.webp",
+          "alt": "太阳落山前的草帽和花田"
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "title": "去看远山",
+      "subtitle": "Along the Coast",
+      "date": "2025-05-18",
+      "location": "海边步道",
+      "category": "户外写真",
+      "body": "走到步道尽头，风把云压得很低。隔着一层薄雾，海岸线往远处折了三次，颜色一次比一次浅。\n\n她找了一块平整的石头坐下来。我们把剩下的半卷留给这段安静的时间。",
+      "images": [
+        {
+          "src": "photos/shore-1.webp",
+          "alt": "海边的山崖上坐着一位穿条纹上衣的女子"
+        },
+        {
+          "src": "photos/shore-2.webp",
+          "alt": "戴白帽的旅人远眺海面"
+        }
+      ]
+    }
+  ]
+}

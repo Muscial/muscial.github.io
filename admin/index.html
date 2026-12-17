@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>作品编辑 · 晴日照相馆</title>
+  <link rel="icon" href="../favicon.svg">
+  <link rel="stylesheet" href="editor.css">
+  <script defer src="../assets/lucide.min.js"></script>
+  <script defer src="store.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../" target="_blank" rel="noopener"><i data-lucide="aperture"></i>晴日照相馆<i data-lucide="arrow-up-right"></i></a>
+    <div class="actions">
+      <span id="status" role="status">正在读取作品…</span>
+      <button id="save" disabled><i data-lucide="save"></i>保存草稿</button>
+      <button id="preview" disabled><i data-lucide="eye"></i>预览</button>
+      <button class="primary" id="publish" disabled><i data-lucide="send"></i>发布</button>
+    </div>
+  </header>
+  <div id="notice" role="alert" hidden></div>
+  <main id="workspace" hidden>
+    <aside>
+      <div class="row">
+        <h2>作品集 <small id="count"></small></h2>
+        <button class="soft" id="add"><i data-lucide="plus"></i>新建</button>
+      </div>
+      <p class="guide">第一篇作品会显示在首页首屏。</p>
+      <nav id="posts" aria-label="全部作品"></nav>
+      <button class="quiet" id="restore"><i data-lucide="refresh-cw"></i>重新载入网站内容</button>
+    </aside>
+    <section id="article" aria-label="编辑作品">
+      <div class="row">
+        <div class="kicker" id="index"></div>
+        <div class="actions">
+          <button id="up" aria-label="上移作品" title="上移作品"><i data-lucide="arrow-up"></i></button>
+          <button id="down" aria-label="下移作品" title="下移作品"><i data-lucide="arrow-down"></i></button>
+          <button id="delete" class="quiet danger"><i data-lucide="trash-2"></i>删除</button>
+        </div>
+      </div>
+      <input data-field="title" placeholder="作品标题" aria-label="作品标题" id="title">
+      <input data-field="subtitle" placeholder="副标题（可填写日文）" aria-label="副标题" id="subtitle">
+      <div class="metadata">
+        <label><span><i data-lucide="calendar"></i>拍摄日期</span><input type="date" data-field="date"></label>
+        <label><span><i data-lucide="map-pin"></i>地点</span><input data-field="location" placeholder="镰仓，日本"></label>
+        <label><span><i data-lucide="tag"></i>分类</span><input data-field="category" list="categories" placeholder="海边"></label>
+        <datalist id="categories"></datalist>
+      </div>
+      <label class="body"><span>正文</span><textarea data-field="body" rows="4" placeholder="写下拍摄时的故事，段落之间空一行。"></textarea></label>
+      <div class="row">
+        <h2>照片 <small id="photo-count"></small></h2>
+        <button class="soft" id="upload"><i data-lucide="image-plus"></i>添加照片</button>
+        <input hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" id="files">
+      </div>
+      <p class="guide">第一张为封面，前五组进入首页轮播。可拖入多张 JPEG、PNG、WebP 或 AVIF 照片，最长边保留至 2560 像素。</p>
+      <div id="photos"></div>
+    </section>
+    <section id="empty" hidden><h2>开始第一篇作品</h2><p>新建作品后即可添加照片和文字。</p><button class="primary" id="start"><i data-lucide="plus"></i>新建作品</button></section>
+  </main>
+  <dialog id="adjust" aria-labelledby="adjust-title">
+    <div class="row"><h2 id="adjust-title">调整照片</h2><button class="quiet" data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <div class="studio">
+      <div class="canvas"><canvas id="canvas" aria-label="照片裁剪预览，可拖动调整位置"></canvas></div>
+      <div class="panel">
+        <div class="row">
+          <label>裁剪比例
+            <select id="ratio">
+              <option value="0">原比例</option>
+              <option value="1">1 ∶ 1</option>
+              <option value="1.5">3 ∶ 2</option>
+              <option value="0.6666667">2 ∶ 3</option>
+              <option value="1.333333">4 ∶ 3</option>
+              <option value="0.8">4 ∶ 5</option>
+              <option value="1.7777778">16 ∶ 9</option>
+              <option value="0.5625">9 ∶ 16</option>
+            </select>
+          </label>
+          <button id="rotate"><i data-lucide="rotate-cw"></i>旋转</button>
+        </div>
+        <p class="guide">放大后可在画面上拖动取景。</p>
+        <label>缩放 <output for="zoom"></output><input type="range" id="zoom" min="100" max="400" value="100"></label>
+        <label>水平位置 <output for="x"></output><input type="range" id="x" min="0" max="100" value="50"></label>
+        <label>垂直位置 <output for="y"></output><input type="range" id="y" min="0" max="100" value="50"></label>
+        <label>亮度 <output for="brightness"></output><input type="range" id="brightness" min="0" max="200" value="100"></label>
+        <label>对比度 <output for="contrast"></output><input type="range" id="contrast" min="0" max="200" value="100"></label>
+        <label>饱和度 <output for="saturation"></output><input type="range" id="saturation" min="0" max="200" value="100"></label>
+      </div>
+    </div>
+    <div class="row"><button class="quiet" id="reset"><i data-lucide="undo-2"></i>重置</button><div class="actions"><button data-close>取消</button><button class="primary" id="apply"><i data-lucide="check"></i>应用调整</button></div></div>
+  </dialog>
+  <dialog id="framing" aria-label="封面取景">
+    <div class="row"><h2>封面取景</h2><button class="quiet" data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <p class="guide">拖动滑块预览常见屏幕比例。只调整首页显示的位置，保留组照原图。</p>
+    <div class="samples">
+      <div>
+        <h3>电脑 · 16 ∶ 9</h3>
+        <div class="sample"><img alt=""><span></span></div>
+        <label>左右位置<input type="range" min="0" max="100" value="50"></label>
+        <label>上下位置<input type="range" min="0" max="100" value="45"></label>
+      </div>
+      <div>
+        <h3>手机 · 9 ∶ 19</h3>
+        <div class="sample portrait"><img alt=""><span></span></div>
+        <label>左右位置<input type="range" min="0" max="100" value="50"></label>
+        <label>上下位置<input type="range" min="0" max="100" value="45"></label>
+      </div>
+    </div>
+    <div class="row"><button data-close>取消</button><button id="keep-focus" class="primary">保存取景</button></div>
+  </dialog>
+  <dialog id="proof" aria-label="作品预览">
+    <div class="row"><span class="kicker">作品预览</span><button class="quiet" data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <article id="proof-content"></article>
+  </dialog>
+  <dialog id="send" aria-labelledby="send-title">
+    <div class="row"><h2 id="send-title">发布至 GitHub</h2><button class="quiet" data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <p id="summary"></p>
+    <p>请使用仅授权给 <strong>Muscial/muscial.github.io</strong> 的细粒度令牌，设置 Contents 为 Read and write。令牌仅用于本次发布。</p>
+    <label id="token-label">GitHub 访问令牌<input type="password" id="token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p role="status" id="progress"></p>
+    <div class="actions"><button data-close id="cancel">取消</button><button class="primary" id="confirm"><i data-lucide="send"></i>确认发布</button></div>
+  </dialog>
+  <dialog id="busy" aria-label="处理中"><p id="work" role="status"></p></dialog>
+</body>
+</html>

@@ -1,69 +1,21 @@
-# Muscial Anime List · MAL
+# 晴日照相馆
 
-Muscial 的个人动画观看档案（Anime Archive）——收录看过的番剧、补番列表、博客杂谈与友链，星空/档案风格主题。纯静态站点，可直接部署到 GitHub Pages。
+[人像写真与摄影手记](https://muscial.github.io/) · [编辑作品](https://muscial.github.io/admin/) · [样片与署名](CREDITS.md)
 
-功能上仿照 ak2ne0.cn 的 AAL 站点（已遍历其全部接口功能后重写实现）：
+## 首次换图
 
-| 功能 | 对应页面 | 原站接口 |
-|---|---|---|
-| 开机启动屏 / 星空背景 | `index.html` | BootScreen / StarfieldLoader |
-| Hero + 个人档案头像 | `index.html` | Hero |
-| 观看统计（总数/年跨度/均分/笔记数） | `index.html#overview` | `/api/admin/state` 的 stats |
-| TOP 10 轨道选择器 | `index.html#top10` | `/api/admin/top` |
-| ANIME LIST 时间线（搜索 + 年份筛选） | `index.html?tab=anime` | anime CRUD |
-| BACKLOG 补番列表（按季度分组 + 期待值） | `index.html?tab=watchlist` | `/api/admin/watchlist` CRUD + `/complete` |
-| BLOG 笔记（Markdown 渲染，`#note-slug` 直达） | `index.html?tab=blog` | `/api/admin/blog` CRUD |
-| 友链页 + 个人档案 | `friends.html` | `/api/friends`, `/api/friend-assets/*` |
-| DOCTOR 管理终端（登录/增删改查/导入导出） | `admin.html` | `/api/auth/*`, `/api/admin/*` |
+1. 打开编辑后台，点「新建」或选择作品，填写标题、拍摄日期、地点、分类和正文。段落用空行隔开。副标题可用中文、日文或英文，简短英文会以手写体显示。
+2. 拖入照片或点「添加照片」。点图片可调整裁切、角度、亮度、对比度和饱和度。图片会压缩为最长边不超过 2560 像素的 WebP，浏览器不支持 WebP 编码时使用 JPEG。应用调整会替换草稿里的版本，请另存摄影原片。
+3. 用左右箭头排序，第一张照片用作封面。「封面取景」单独调整电脑与手机的显示位置，组照中仍展示完整照片。上下移动作品可调整顺序，前五组进入首页，第一组优先显示。有正文的作品会出现在摄影手记中。
+4. 点「预览」查看本篇。草稿自动保存在当前站点和浏览器的 IndexedDB，清除网站数据会移除草稿。发布前请保留原片和文字备份。
+5. 点「发布」，输入仅授权给 Muscial/muscial.github.io 的 GitHub [细粒度令牌](https://github.com/settings/personal-access-tokens/new)。选择 Repository permissions 下的 Contents 为 Read and write。建议设置较短的有效期。浏览器只在本次发布时把令牌发给 GitHub API，网站代码不存储令牌。
 
-## 部署
+## 发布和版本
 
-```bash
-git clone https://github.com/Muscial/muscial.github.io.git
-# 直接推送根目录即可，GitHub Pages 自动生效（Settings → Pages → Deploy from a branch）
-```
+编辑器可以公开访问，写入权限由 GitHub 验证。发布会把照片和 content.json 合并为默认分支的一次提交，随后 GitHub Pages 部署。若内容已变化，先保留本地改动，确认部署完成，再重新载入网站内容并合并改动。
 
-## 目录结构
+移除照片只更新页面内容，已发布的文件和 Git 历史仍会保留。网站和仓库公开，请只上传取得公开授权的照片。
 
-```
-├── index.html            # 首页（boot / hero / 统计 / TOP10 / 三个 Tab）
-├── friends.html          # 友链页
-├── admin.html            # DOCTOR 管理终端
-├── 404.html / favicon.svg / og.svg
-├── css/style.css         # 全部样式（原创）
-├── js/
-│   ├── util.js           # 数据读写 / 统计 / i18n / 页脚
-│   ├── starfield.js      # Canvas 星空背景
-│   ├── markdown.js       # 轻量 Markdown 渲染器
-│   ├── app.js            # 首页逻辑
-│   ├── friends.js        # 友链页逻辑
-│   └── admin.js          # 管理终端逻辑
-├── data/
-│   ├── site-data.js      # 种子数据 window.SEED_DATA（设置/番剧/补番/友链/Top10）
-│   ├── posts-index.js    # 博客文章清单
-│   └── posts/*.md        # 博客正文（含旧博客迁移文章）
-└── img/
-    ├── blog_images/      # 博客配图（旧站迁移保留）
-    └── friends/*.svg     # 友链头像
-```
+旧版网站保存在 [backup/before-studio-20261217](https://github.com/Muscial/muscial.github.io/tree/backup/before-studio-20261217)，提交为 cd38fff19f3a6a16c17b10d23b2f138ba4a712a5。需要恢复时从该分支取回站点文件，在默认分支创建一次恢复提交即可。
 
-## 数据与后台
-
-GitHub Pages 无法运行后端，管理终端采用「客户端存储」方案：
-
-- 所有编辑先写入浏览器 `localStorage`（键 `mal-data-v1`），仅本设备生效，适合预览调试；
-- 要全网生效：在 DOCTOR → SETTINGS 中 **EXPORT FULL DATA** 导出 JSON，
-  用其替换 `data/site-data.js` 里的 `window.SEED_DATA = {...}` 并提交推送；
-- 封面图直连 Bangumi CDN（`lain.bgm.tv`），加载失败自动回退首字母占位图；
-- 后台「ADD VIA BANGUMI SEARCH」与「COVERS SYNC」直接调用公开接口 `api.bgm.tv/v0`。
-
-登录令牌默认 `mal-muscial-2026`，在 `data/site-data.js` 的 `settings.adminToken` 中修改。
-注意：静态站点令牌在客户端可见，仅作形式保护，请勿存放敏感数据。
-
-## 数据来源
-
-- 番剧数据种子来自 Bangumi 公开 API（条目信息与封面版权归 Bangumi / 原作者所有）
-- 初始演示数据为 ak2ne0.cn 站点公开页面的个人档案（可在后台替换为自己的数据）
-- 博客文章为旧站 `muscial.github.io` 迁移内容
-
-© Muscial · Anime metadata via Bangumi
+页面使用原生 HTML、CSS、JavaScript、Canvas 和 Web Audio，无构建步骤。用静态 HTTP 服务器打开根目录即可预览。图标来自 Lucide，中文标题和英文签名使用 Noto Serif SC 子集与 Mrs Saint Delafield，许可文件见 assets 目录。
