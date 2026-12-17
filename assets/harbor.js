@@ -9,7 +9,7 @@
   clouds.onload=()=>document.dispatchEvent(new Event('cloudready'));
   // Leave the first network requests to the portrait, fonts and skyline.
   window.addEventListener('load',()=>{clouds.src='assets/harbor/clouds.webp'},{once:true});
-  const dimensions={night:[2880,1620],day:[3072,1728],evening:[2560,1440]};
+  const dimensions={night:[2880,1620],day:[3072,1728]};
   const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   function haze(color) {
     const canvas=document.createElement('canvas');
@@ -31,12 +31,11 @@
   }
   const cloudBanks={
     day:[[.385,.228,.248,.75,98],[.177,.388,.326,.65,136],[.613,.472,.23,.42,84],[.828,.15,.32,.45,111]],
-    evening:[[.275,.248,.302,.52,116],[.595,.414,.256,.42,132],[.669,.294,.212,.51,95],[.946,.19,.31,.52,76]],
     night:[[.137,.46,.26,.59,128],[.354,.556,.207,.61,111],[.632,.531,.192,.55,140],[.883,.49,.285,.62,118]]
   };
   function drift(c,sky,t,left,span,h,vertical,alpha){
     if (!clouds.naturalWidth)return;
-    const row=sky==='day'?0:sky==='evening'?1:2;
+    const row=sky==='day'?0:2;
     let i=0;
     for (const [x,y,size,strength,period] of cloudBanks[sky]){
       const travel=(x+1.46*t/period+.23)%1.46-.23;
@@ -131,33 +130,6 @@
       const ay=[.014,.111,.092,.087][i];
       streak(c,x+w*(ax-.209*k),h*(ay+.266*k),w*.162,angle-.048*i,s*.286,opacity*sin(PI*k)*.93,i===1,t);
     }
-  }
-  function lantern(c,t,x,y,w,h,a){
-    const angle=t*.55+.3;
-    const extent=w*.42*cos(angle);
-    const near=(1+sin(angle))*.5;
-    const radius=h*(.008+.014*near);
-    c.save();
-    c.translate(x,y);
-    c.globalCompositeOperation='lighter';
-    c.globalAlpha=a*(.24+.55*near);
-    if(abs(extent)>3) {
-      const ray=c.createLinearGradient(0,0,extent,0);
-      ray.addColorStop(0,'#ffedb776');
-      ray.addColorStop(.48,'#ffc76a27');
-      ray.addColorStop(1,'#ffad4400');
-      c.fillStyle=ray;
-      c.beginPath();
-      c.moveTo(0,-1);
-      c.lineTo(extent,h*(.035*near-.078));
-      c.lineTo(extent,h*(.035*near+.055));
-      c.lineTo(0,1);
-      c.fill();
-    }
-    c.globalAlpha=a*(.5+.44*near);
-    shine(c,amber,0,0,radius*2.5);
-    shine(c,amber,0,0,radius*5,.039);
-    c.restore();
   }
   function town(c,sky,t,left,span,h,vertical,a){
     const points=window.harborLights?.[sky];
@@ -255,6 +227,7 @@
     c.restore();
   }
   window.paintHarbor=(c,sky,t,left,span,h,vertical)=>{
+    if(sky==='evening')return;
     const a=c.globalAlpha;
     c.save();
     drift(c,sky,t,left,span,h,vertical,a);
@@ -262,12 +235,8 @@
       comets(c,t,left+(vertical?.044*span:0),span,vertical?.635*h:h,a);
       bridge(c,t,left,span,h,a,vertical);
     }
-    if(sky==='evening'){
-      const x=left+span*(vertical?967/1960:1121/2560);
-      lantern(c,t,x,h*(vertical?826/2200:826/1440),span,h,a);
-    }
     town(c,sky,t,left,span,h,vertical,a);
-    if(sky!=='evening')crossing(c,t,left,span,h,sky,a,vertical);
+    crossing(c,t,left,span,h,sky,a,vertical);
     c.restore();
   };
 })();

@@ -16,7 +16,7 @@
 
 器材页代码和 Three.js 许可位于 gear 目录，银河背景为 assets/milkyway.webp。浏览器不支持 WebGL 2 时，机身、套机和镜头依次使用 assets/r8-orbit.webp、assets/r8-kit.webp 和 assets/lens-orbit.webp 展示。
 
-三个场景均配有独立横版与竖版构图，背景插画在 assets/harbor 目录。assets/harbor.js 负责流云、双流星、桥上车流、渡船和灯塔，assets/windows.js 记录原画窗灯坐标。场景重绘前的版本保存在 [backup/yukimi-flow](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-flow)。
+三个场景均配有横版与竖版构图，背景插画在 assets/harbor 目录。assets/harbor.js 负责晴昼与星夜的流云、双流星、桥上车流和渡船，assets/windows.js 记录原画窗灯坐标。黄昏切换到跨海列车后，assets/rail.js 按需载入夕阳、主云、远桥、列车和近拱。启用省流量或减少动态效果时，黄昏默认显示插画静帧。旧海港版本保存在 [backup/yukimi-harbor](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-harbor)，更早的版本保存在 [backup/yukimi-flow](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-flow)。
 
 ## 首次换图
 

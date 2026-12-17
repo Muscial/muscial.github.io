@@ -16,7 +16,7 @@
   const {sin,cos,exp,pow,abs} = Math;
   const weather = {
     night: {line:.748, sun:.506, tint:'152,213,255', light:'#d9faff'},
-    evening: {line:.704, sun:.52, tint:'255,146,77', light:'#ffeabb'},
+    evening: {line:.786, sun:.558, tint:'255,146,77', light:'#ffeabb'},
     day: {line:.647, sun:.49, tint:'192,241,255', light:'#f1ffff'}
   };
   const layers = Object.keys(weather).map(name=>scene.querySelector('.sky-layer.'+name));
@@ -94,23 +94,25 @@
   function reflections(t) {
     if (t-changed<.95 || !layer.complete || !layer.naturalWidth) return;
     if (!sea.classList.contains('live')) sea.classList.add('live');
-    const horizon=height*(portraitSky ? .456:palette.line)-(height-waterHeight);
-    const sun=left+span*(portraitSky ? (sky==='evening'?.602:sky==='day'?.708:.598):palette.sun);
+    const crossing=sky==='evening';
+    const artHeight=height*(crossing&&portraitSky?.60:1);
+    const horizon=artHeight*(portraitSky&&!crossing ? .456:palette.line)-(height-waterHeight);
+    const sun=left+span*(portraitSky&&!crossing ? (sky==='day'?.708:.598):palette.sun);
     water.clearRect(0,0,width,waterHeight);
     water.fillStyle=palette.light;
-    const maxD=waterHeight-horizon;
+    const maxD=waterHeight-horizon-(height-artHeight);
     // Travelling bands of reflected colour within the open-water area.
     // Source coordinates are tied to the art, independent of screen aspect ratio.
     if (layer.naturalHeight) {
-      const sx=layer.naturalWidth/span, sy=layer.naturalHeight/height;
-      const last=sky==='day' ? (portraitSky?.155:.29):sky==='night'?1:.91;
+      const sx=layer.naturalWidth/span, sy=layer.naturalHeight/artHeight;
+      const last=sky==='day' ? (portraitSky?.155:.29):crossing&&portraitSky?.54:1;
       const band=Math.max(1.5,maxD/(width<760 ? 48:68));
-      const px=sky==='evening'?(portraitSky ? .565:.49):sky==='day'&&portraitSky?.25:.03;
+      const px=crossing?.354:sky==='day'&&portraitSky?.25:.03;
       const startX=Math.max(0,left+px*span);
       for (let i=0;i<maxD*last;i+=band) {
         const d=i/maxD, v=i+horizon;
         const wind=sin(i*.29-2.1*t)+.62*cos(i*.66+2.78*t);
-        const end=sky==='evening'?(portraitSky ? .778:.82):sky==='day' ? .75-d:.97;
+        const end=crossing?.762:sky==='day' ? .75-d:.97;
         const endX=Math.min(width,left+end*span);
         if (endX<=startX) continue;
         const length=endX-startX;
@@ -129,7 +131,7 @@
       const u=(px-left)/span;
       if (sky==='day' && portraitSky && (distance>.22||u<.25))continue;
       if (sky==='day' && (distance>.5 || distance>.67-.57*u)) continue;
-      if (sky==='evening' && (u<(portraitSky ? .565:.49) || u>(portraitSky ? .81:.91))) continue;
+      if (crossing && (u<.354 || u>.762 || (portraitSky && distance>.56))) continue;
       const wave=sin(m.seed+t*(1.25+m.z*1.4)+distance*19);
       const glint=pow(Math.max(0,wave),4);
       if(glint<.015) continue;
@@ -235,6 +237,7 @@
     }
     if (paint) {
       lastPaint=now;
+      if(sky==='evening')window.paintRail?.(elapsed);
       reflections(elapsed);
       ctx.save();
       ctx.globalAlpha=clamp((elapsed-changed)*1.85);
@@ -285,7 +288,7 @@
     const u=(w-left)/span;
     if(h<height*(portraitSky ? .456:palette.line)+3 || (sky==='day' && h>height*(.898-.217*u)))return;
     if(sky==='day' && portraitSky && (u<.25 || h>height*.583))return;
-    if(sky==='evening' && u<(portraitSky ? .565:.49))return;
+    if(sky==='evening' && (u<.354 || u>.762 || (portraitSky && (h<height*.472 || h>height*.54))))return;
     if(elapsed-lastRipple<.19 || e.target.closest('button, a'))return;
     ripples.push({x:w,y:h-height+waterHeight,start:elapsed});
     lastRipple=elapsed;

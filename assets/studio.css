@@ -83,6 +83,14 @@ nav a:is(:hover,[aria-current]):after{transform:scaleX(1)}
 .sky-frame.night{background:linear-gradient(#061334,#165cc6 45%,#da98c6 71%,#0f3863 76%,#09102a)}
 .sky-frame.day{background:linear-gradient(#2363a6,#80cee0 63%,#2889ad 66%,#d6aa89)}
 .sky-frame.evening{background:linear-gradient(#362155,#c9587a 44%,#ffb35f 66%,#893666 75%,#241d49)}
+.rail-art,.rail-scene{position:absolute;inset:0;overflow:hidden}
+.rail-scene{opacity:0;transition:opacity .36s ease-out}
+.rail-scene.ready{opacity:1}
+.rail-scene .rail-sky{height:75%}
+.rail-scene .rail-cloud{left:-6.25%;width:112.5%;height:68.5%;transform-origin:55% 45%}
+.rail-scene :is(.rail-far,.rail-near){top:42%;height:58%}
+/* The train scales into the vanishing point (4130,1202) in the 3200 × 1800 painting. */
+.rail-scene .rail-train{left:12%;top:65%;width:48%;height:13%;transform-origin:243.8802% 13.6752%}
 [data-sky=night] .sky-frame.night,[data-sky=day] .sky-frame.day,[data-sky=evening] .sky-frame.evening{opacity:1}
 .sky-layer{opacity:0;transition:opacity .32s ease-out}
 .sky-layer.loaded{opacity:1}
@@ -354,6 +362,9 @@ dialog[open]{animation:slide .55s var(--ease)}
   .sky-frame{width:max(132%,90svh);left:68%;transform:translateX(-60.2%)}
   .sky-frame.day{left:0;transform:none}
   .sky-frame.night{left:60%;transform:translateX(-53%)}
+  .sky-frame.evening{width:max(136%,86svh);left:50%;transform:translateX(-55%);background:linear-gradient(180deg,#371328,#22132e)}
+  .sky-frame.evening:before{content:"";position:absolute;inset:51% 0 0;background:linear-gradient(transparent,#220f29a6 60%,#180f28e0),url(harbor/rail-tide.webp) center / 100% 100%}
+  .rail-art{height:60%;mask-image:linear-gradient(#000 89%,transparent)}
   [data-sky=evening] .shade{background:linear-gradient(#180d3773,transparent 19%,transparent 62%,#120f268c),radial-gradient(ellipse 82% 21% at 32% 26%,#3716299e,transparent)}
   .shade{background:linear-gradient(180deg,#0614334f,transparent 51%,#0714341f 75%,#061536b8 100%),radial-gradient(ellipse 77% 30% at 24% 33%,#08195366,transparent)}
   header{flex:none}
@@ -403,6 +414,12 @@ dialog[open]{animation:slide .55s var(--ease)}
   .open{min-height:44px;font-size:12px;margin-top:6px}
   #lightbox figure{height:95dvh}
   nav.visible{max-height:calc(100svh - 56px);overflow:auto}
+}
+@media(min-aspect-ratio:901/1000) and (min-width:761px), (orientation:landscape){
+  #home[data-time=evening] #cover{top:34%;left:80%;width:min(28vw,50svh)}
+}
+@media(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait){
+  #home[data-time=evening] #caption{top:clamp(-55px,calc(365px - 50svh),0px)}
 }
 #light-index{bottom:max(2.4vh,calc(8px + env(safe-area-inset-bottom)))}
 @media (max-width:760px){#light-index{bottom:calc(3vh + 11px + env(safe-area-inset-bottom))}}

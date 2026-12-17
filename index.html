@@ -12,13 +12,14 @@
   <link rel="preload" href="content.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/type/shippori.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/type.css?v=kaze1">
-  <link rel="stylesheet" href="assets/studio.css?v=port1">
+  <link rel="stylesheet" href="assets/studio.css?v=rail1">
   <script defer src="assets/studio-icons.js?v=flow1"></script>
   <script defer src="assets/studio.js?v=flow1"></script>
   <script defer src="assets/gulls.js?v=voyage1"></script>
   <script defer src="assets/windows.js?v=port1"></script>
-  <script defer src="assets/harbor.js?v=port1"></script>
-  <script defer src="assets/atmosphere.js?v=port1"></script>
+  <script defer src="assets/harbor.js?v=rail1"></script>
+  <script defer src="assets/rail.js?v=rail1"></script>
+  <script defer src="assets/atmosphere.js?v=rail1"></script>
 </head>
 <body class="studio" data-sky="night">
   <div class="scene" aria-hidden="true">
@@ -44,14 +45,14 @@
         </picture>
       </div>
       <div class="sky-frame evening">
-        <picture>
-          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" srcset="assets/harbor/afterglow-portrait-mini.webp">
-          <img alt="" decoding="async" class="mini" src="assets/harbor/afterglow-mini.webp">
-        </picture>
-        <picture>
-          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/harbor/afterglow-portrait.webp">
-          <img alt="" decoding="async" class="sky-layer evening" data-src="assets/harbor/afterglow.webp">
-        </picture>
+        <div class="rail-art">
+          <img alt="" decoding="async" class="mini" src="assets/harbor/rail-mini.webp">
+          <picture>
+            <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/harbor/rail-compact.webp">
+            <img alt="" decoding="async" class="sky-layer evening" data-src="assets/harbor/rail-poster.webp">
+          </picture>
+          <div class="rail-scene"></div>
+        </div>
       </div>
       <canvas class="water"></canvas>
     </div>
