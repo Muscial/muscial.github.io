@@ -222,6 +222,8 @@
       view.style.transform='translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
       cover.style.translate=((x-.5)*13).toFixed(2)+'px '+((y-.5)*10).toFixed(2)+'px';
       cover.style.setProperty('--angle',((x-.5)*.7).toFixed(3)+'deg');
+      cover.style.setProperty('--turn',((x-.5)*6).toFixed(2)+'deg');
+      cover.style.setProperty('--tilt',((.5-y)*5).toFixed(2)+'deg');
       reflections(elapsed);
       ctx.save();
       ctx.globalAlpha=clamp((elapsed-changed)*1.85);
@@ -234,6 +236,8 @@
     view.style.transform='none';
     cover.style.translate='none';
     cover.style.removeProperty('--angle');
+    cover.style.removeProperty('--turn');
+    cover.style.removeProperty('--tilt');
     sea.classList.remove('live');
     atmosphere(0,true);
   }
@@ -245,6 +249,8 @@
   }
   function setMotion(off) {
     paused=off;
+    if (off) cover.querySelector('.outgoing')?.remove();
+    document.body.classList.toggle('still',off);
     toggle.hidden=false;
     toggle.title=off?'播放场景动效':'暂停场景动效';
     toggle.setAttribute('aria-label',toggle.title);

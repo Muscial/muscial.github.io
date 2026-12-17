@@ -1,7 +1,9 @@
 'use strict';
 const choices = Array.from(document.querySelectorAll('.switch a'));
+const gallery = document.querySelector('section');
 function display() {
   const view = location.hash === '#lens' ? 1 : 0;
+  gallery.dataset.view = view ? 'lens' : 'body';
   document.querySelectorAll('article').forEach((item,i)=>{item.hidden = i!==view});
   document.querySelectorAll('#model img').forEach((item,i)=>{item.hidden = i!==view});
   choices.forEach((item,i)=>{

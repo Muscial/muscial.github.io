@@ -40,14 +40,32 @@ function link(post,cls) {
 function displayDate(post) {
   return post.date.replaceAll('-', '.');
 }
+// Reveal each print only once. Items remain visible without IntersectionObserver.
+const entrance = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  for (const entry of entries) if (entry.isIntersecting) {
+    entry.target.classList.add('arrived');
+    entrance.unobserve(entry.target);
+  }
+}, {rootMargin:'0px 0px -3% 0px'}) : null;
+function reveal(items) {
+  if (!entrance) return;
+  items.forEach((item,index)=>{
+    item.classList.add('incoming');
+    item.style.setProperty('--wait', (index%3)*65+'ms');
+    entrance.observe(item);
+  });
+}
 function select(i) {
   if (!featured.length) return;
+  const previous = current;
   current = (i+featured.length) % featured.length;
   const p = featured[current];
   for (let k=0; k<featured.length; k++) {
     prints.children[k].setAttribute('aria-pressed',k===current);
   }
   const cover = $('#cover');
+  const outgoing = cover.querySelector('.ready, .underlay')?.cloneNode();
+  cover.dataset.direction = i < previous ? 'back' : 'next';
   const photo = p.images[0];
   const shot = focus(picture(photo,false),photo);
   shot.fetchPriority = 'high';
@@ -57,29 +75,54 @@ function select(i) {
   // Immediately show the cached thumbnail when a larger file is still loading.
   const print = prints.children[current].firstElementChild;
   cover.replaceChildren();
+  const windowFrame = node('span',null,'image-window');
+  cover.append(windowFrame);
+  if (outgoing && previous!==current && !document.body.classList.contains('still')) {
+    outgoing.className='outgoing';
+    outgoing.alt='';
+    const retire = () => outgoing.remove();
+    outgoing.addEventListener('animationend',retire,{once:true});
+    outgoing.addEventListener('animationcancel',retire,{once:true});
+    windowFrame.append(outgoing);
+    // A suppressed or interrupted animation may never fire an animation event.
+    setTimeout(retire,900);
+  }
   if (print.complete && print.naturalWidth && print.src !== shot.src) {
     const underlay = print.cloneNode();
     underlay.className = 'underlay';
-    cover.append(underlay);
+    windowFrame.append(underlay);
   }
   shot.onload = () => shot.classList.add('ready');
-  shot.onerror = () => shot.remove();
-  cover.append(shot);
+  shot.onerror = () => { if (!windowFrame.querySelector(".underlay")) shot.alt=photo.alt; else shot.remove(); };
+  windowFrame.append(shot);
   if (shot.complete && shot.naturalWidth) shot.classList.add('ready');
   const legend = node('span',null,'legend');
   if (p.location) legend.append(icon('map-pin'),node('span',p.location));
   legend.append(node('small',pad(p.images.length)+' 张'));
   cover.append(legend);
+  const seal = node('span','雪見','seal');
+  seal.setAttribute('aria-hidden','true');
   const panel = node('div',null,'label');
   const label = node('div',null,'description');
   const meta = node('div',null,'meta');
   meta.append(node('span',pad(current+1)+' / '+pad(featured.length),'count'),node('i'),node('span',p.category || '人像写真'),node('time',displayDate(p)));
   const size = Array.from(p.title).length;
   const title = node('h1',p.title,size>7?'extra':size>4?'long':'');
+  if (size<=7 && /^[\u3040-\u30ff\u3400-\u9fff]+$/u.test(p.title)) {
+    title.setAttribute('aria-label',p.title);
+    title.replaceChildren(...Array.from(p.title,(ch,n)=>{
+      const glyph = node('span',ch);
+      glyph.style.setProperty('--order',n);
+      glyph.setAttribute('aria-hidden','true');
+      return glyph;
+    }));
+  }
   label.append(meta,title);
   if (p.subtitle) {
     const written = /^[A-Za-z .,\u0027-]{1,22}$/.test(p.subtitle);
-    label.append(node('p',p.subtitle,written?'signature':'translation'));
+    const subtitle = node('p',p.subtitle,written?'signature':'translation');
+    if (written) subtitle.append(seal);
+    label.append(subtitle);
   }
   const read = link(p,'open');
   read.append(node('span','查看组照'),icon('move-right'));
@@ -99,6 +142,7 @@ function focus(img,pic) {
 }
 function showCollection(category) {
   const filtered = posts.filter(p => !category || p.category === category);
+  for (const card of $('#albums').children) entrance?.unobserve(card);
   $('#albums').replaceChildren(...filtered.map(p => {
     const card = link(p,'card'), fig = node('figure'), row = node('figcaption');
     const thumbnail = focus(picture(p.images[0],true,true),p.images[0]);
@@ -109,6 +153,7 @@ function showCollection(category) {
     card.append(fig,row,node('small',[displayDate(p),p.category].filter(Boolean).join('　/　')));
     return card;
   }));
+  reveal(document.querySelectorAll('.card'));
   for (const button of $('#filters').children) {
     button.setAttribute('aria-pressed',button.value === category);
   }
@@ -174,6 +219,7 @@ function render() {
     $('#notes').append(row);
   }
   $('#about-image').append(picture(posts[0].images.at(-1),true,posts[0].images.at(-1).src==='photos/summer-3.webp'));
+  reveal(document.querySelectorAll('.page h2, .note, #about-image, #about p'));
   $('#year').textContent = new Date().getFullYear();
   drawIcons();
   route();
@@ -269,8 +315,11 @@ function zoom(i) {
 }
 function showPhoto(index) {
   const photos = article.images;
+  const direction = (index-selectedPhoto+photos.length)%photos.length===1 ? 1 : -1;
   selectedPhoto = index;
-  $('#lightbox figure').replaceChildren(picture(photos[selectedPhoto],false));
+  const image = picture(photos[selectedPhoto],false);
+  image.style.setProperty('--step',direction*24+'px');
+  $('#lightbox figure').replaceChildren(image);
   $('#light-index').textContent = pad(selectedPhoto+1)+' / '+pad(photos.length);
   $('.light-prev').hidden = $('.light-next').hidden = photos.length < 2;
   if (!light.open) light.showModal();

@@ -24,6 +24,6 @@
 
 移除照片只更新页面内容，已发布的文件和 Git 历史仍会保留。网站和仓库公开，请只上传取得公开授权的照片。
 
-上一个星空版本保存在 [backup/haru-starfall](https://github.com/Muscial/muscial.github.io/tree/backup/haru-starfall)。海岸主题保存在 [backup/haru-coast](https://github.com/Muscial/muscial.github.io/tree/backup/haru-coast)。旧版网站保存在 [backup/before-studio-20261217](https://github.com/Muscial/muscial.github.io/tree/backup/before-studio-20261217)，提交为 cd38fff19f3a6a16c17b10d23b2f138ba4a712a5。需要恢复时从该分支取回站点文件，在默认分支创建一次恢复提交即可。
+字体改版前的站点保存在 [backup/yukimi-sakura](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-sakura)。上一个星空版本保存在 [backup/haru-starfall](https://github.com/Muscial/muscial.github.io/tree/backup/haru-starfall)。海岸主题保存在 [backup/haru-coast](https://github.com/Muscial/muscial.github.io/tree/backup/haru-coast)。旧版网站保存在 [backup/before-studio-20261217](https://github.com/Muscial/muscial.github.io/tree/backup/before-studio-20261217)，提交为 cd38fff19f3a6a16c17b10d23b2f138ba4a712a5。需要恢复时从该分支取回站点文件，在默认分支创建一次恢复提交即可。
 
-页面使用原生 HTML、CSS、JavaScript、Canvas 和 Web Audio，无构建步骤。用静态 HTTP 服务器打开根目录即可预览。图标来自 Lucide，中文标题和英文签名使用 Noto Serif SC 子集与 Mrs Saint Delafield，许可文件见 assets 目录。
+页面使用原生 HTML、CSS、JavaScript、Canvas 和 Web Audio，无构建步骤。用静态 HTTP 服务器打开根目录即可预览。图标来自 Lucide，标题、导航和手写题注分别使用 Shippori Mincho B1、Zen Kaku Gothic New 和 Klee One。简体中文缺字由 Noto Serif SC 和 Noto Sans SC 补齐。字体按现有内容裁剪，文件及许可见 assets/type 目录。新增的生僻字会使用设备中已安装的字体。

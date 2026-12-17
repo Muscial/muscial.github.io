@@ -10,13 +10,14 @@
   <meta property="og:description" content="人像写真与摄影手记">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="content.json" as="fetch" crossorigin>
-  <link rel="preload" href="assets/ming.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/type/shippori.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/starfall.webp" as="image">
-  <link rel="stylesheet" href="assets/studio.css?v=sakura1">
+  <link rel="stylesheet" href="assets/type.css?v=kaze1">
+  <link rel="stylesheet" href="assets/studio.css?v=kaze1">
   <script defer src="assets/lucide.min.js"></script>
   <script defer src="assets/gulls.js?v=voyage1"></script>
-  <script defer src="assets/studio.js?v=sakura1"></script>
-  <script defer src="assets/atmosphere.js?v=voyage1"></script>
+  <script defer src="assets/studio.js?v=kaze1"></script>
+  <script defer src="assets/atmosphere.js?v=kaze1"></script>
 </head>
 <body class="studio" data-sky="night">
   <div class="scene" aria-hidden="true">
@@ -58,31 +59,32 @@
         <button class="circle" id="next" aria-label="下一组写真"><i data-lucide="arrow-right"></i></button>
       </div>
       <div id="time" role="group" aria-label="切换场景光线">
+        <span class="dial" aria-hidden="true"></span>
         <button data-time="day" aria-label="晴昼" title="晴昼" aria-pressed="false"><i data-lucide="sun"></i></button>
         <button data-time="evening" aria-label="黄昏" title="黄昏" aria-pressed="false"><i data-lucide="sunset"></i></button>
         <button data-time="night" aria-label="星夜" title="星夜" aria-pressed="true"><i data-lucide="moon-star"></i></button>
       </div>
       <span id="time-notice" role="status"></span>
-      <a class="scroll" href="#works" aria-label="下滑查看写真集"><span>SCROLL</span><i data-lucide="arrow-down"></i></a>
+      <a class="scroll" href="#works" aria-label="下滑查看写真集"><span lang="ja">写真集へ</span><i data-lucide="arrow-down"></i></a>
       <noscript>请开启 JavaScript 浏览写真集。</noscript>
     </section>
     <section class="page" id="works">
       <div class="section-top">
-        <h2>写真集<small>Portraits</small></h2>
+        <h2>写真集<small lang="ja">ポートレート</small></h2>
         <div id="filters" role="group" aria-label="写真分类"></div>
       </div>
       <div id="albums"></div>
     </section>
     <section class="page" id="journal">
       <div class="journal-intro">
-        <h2>摄影手记<small>Journal</small></h2>
+        <h2>摄影手记<small lang="ja">撮影ノート</small></h2>
         <figure id="journal-image" aria-hidden="true"></figure>
       </div>
       <div id="notes"></div>
     </section>
     <section class="page" id="about">
       <div>
-        <h2>关于小馆<small>About</small></h2>
+        <h2>关于小馆<small lang="ja">小さな写真館</small></h2>
         <p>雪见樱的摄影小馆以自然光拍摄人像。<br>喜欢散步时的闲谈，路边的花，还有风吹乱头发的那几秒。</p>
         <a class="text-link equipment" href="gear/"><i data-lucide="camera"></i>摄影器材<i data-lucide="arrow-up-right"></i></a>
         <a class="text-link" href="https://github.com/Muscial" target="_blank" rel="noopener"><i data-lucide="github"></i> Muscial <i data-lucide="arrow-up-right"></i></a>
