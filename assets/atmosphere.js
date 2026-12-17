@@ -19,18 +19,22 @@
     evening: {line:.704, sun:.52, tint:'255,146,77', light:'#ffeabb'},
     day: {line:.647, sun:.49, tint:'192,241,255', light:'#f1ffff'}
   };
-  let width, height, left, span, waterHeight;
+  const layers = Object.keys(weather).map(name=>scene.querySelector('.sky-layer.'+name));
+  const geometry = new Map();
+  let width=0, height=innerHeight, left, span, waterHeight;
   let portraitSky = false;
   let frame = 0, previous = 0, elapsed = 0, changed = -2;
-  let sky, layer, palette, busy = false;
+  let lastPaint = -Infinity, moveCover = true;
+  let sky, layer, palette, busy = !!document.querySelector('dialog[open]');
   let targetX=.5, targetY=.5, x=.5, y=.5, depth=0, targetDepth=0;
   let paused = reduced.matches;
   let inside = false, scale = 1, dx=0, dy=0;
   const ripples=[];
-  const motes=Array.from({length:140},()=>({
-    u:Math.random(), v:Math.random(), seed:Math.random()*tau, z:Math.random()
-  }));
-  const canRun = () => !paused && !document.hidden && !busy;
+  const motes=Array.from({length:140},()=>{
+    const u=Math.random(), v=Math.random(), seed=Math.random()*tau, z=Math.random();
+    return {u,v,seed,z,distance:.01+pow(v,1.6),size:1.4+pow(z,4)*6};
+  });
+  const canRun = () => width && height && !paused && !document.hidden && !busy;
   function scrollDepth() {
     targetDepth = clamp(scrollY / Math.max(1,height*.85));
     // Keep the photographs legible even with all motion turned off.
@@ -44,40 +48,51 @@
   }
 
   function sizeCanvas(canvas,context,w,h,ratio) {
-    canvas.width=Math.round(w*ratio);
-    canvas.height=Math.round(h*ratio);
+    const pw=Math.round(w*ratio), ph=Math.round(h*ratio);
+    if (canvas.width!==pw) canvas.width=pw;
+    if (canvas.height!==ph) canvas.height=ph;
     context.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   }
   function fit() {
     width=scene.clientWidth;
     height=scene.clientHeight;
-    if (!width || !height) return;
     waterHeight=sea.clientHeight;
-    const ratio=Math.min(devicePixelRatio||1,1.75,Math.sqrt(2600000/(width*height)));
+    if (!width || !height || !waterHeight) return;
+    // Each layer has its own mobile crop. Measure them together on resize
+    // so a switch never forces layout or reallocates either drawing buffer.
+    const box=view.getBoundingClientRect();
+    for (const img of layers) {
+      const bounds=img.getBoundingClientRect();
+      geometry.set(img,{
+        left:(bounds.left-box.left)*width/box.width,
+        span:bounds.width*width/box.width,
+        portraitSky:img.classList.contains('evening') && matchMedia(img.previousElementSibling.media).matches
+      });
+    }
+    ({left,span,portraitSky}=geometry.get(layer));
+    const ratio=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2000000/(width*height)));
     sizeCanvas(air,ctx,width,height,ratio);
-    sizeCanvas(sea,water,width,waterHeight,ratio);
-    const bounds=layer.getBoundingClientRect(), box=view.getBoundingClientRect();
-    left=(bounds.left-box.left)*width/box.width;
-    span=bounds.width*width/box.width;
-    portraitSky=sky==='evening' && matchMedia(layer.previousElementSibling.media).matches;
-
+    sizeCanvas(sea,water,width,waterHeight,Math.min(ratio,1.25));
     scrollDepth();
-    if(paused) still();
+    sync();
   }
   function skyChange() {
+    if(sky===document.body.dataset.sky) return;
     sky=document.body.dataset.sky;
     layer=scene.querySelector('.sky-layer.'+sky);
     palette=weather[sky];
+    if (geometry.has(layer)) ({left,span,portraitSky}=geometry.get(layer));
+    lastPaint=-Infinity;
     changed=elapsed;
     ripples.length=0;
     sea.classList.remove('live');
-    fit();
+    if (paused && width) still();
   }
 
   // The image underneath remains intact. Short moving facets catch the sun,
   // with smaller spacing and slower travel near the horizon.
   function reflections(t) {
-    if (!layer.naturalWidth || t-changed<.95) return;
+    if (t-changed<.95 || !layer.complete || !layer.naturalWidth) return;
     if (!sea.classList.contains('live')) sea.classList.add('live');
     const horizon=height*(portraitSky ? .456:palette.line)-(height-waterHeight);
     const sun=left+span*(portraitSky ? .602:palette.sun);
@@ -86,16 +101,17 @@
     const maxD=waterHeight-horizon;
     // Travelling bands of reflected colour within the open-water area.
     // Source coordinates are tied to the art, independent of screen aspect ratio.
-    if (layer.complete && layer.naturalHeight) {
+    if (layer.naturalHeight) {
       const sx=layer.naturalWidth/span, sy=layer.naturalHeight/height;
       const last=sky==='day' ? .29:sky==='night'?1:.91;
-      const band=Math.max(1.5,maxD/100);
+      const band=Math.max(1.5,maxD/(width<760 ? 48:68));
+      const px=sky==='evening'?(portraitSky ? .565:.49):.03;
+      const startX=Math.max(0,left+px*span);
       for (let i=0;i<maxD*last;i+=band) {
         const d=i/maxD, v=i+horizon;
         const wind=sin(i*.29-2.1*t)+.62*cos(i*.66+2.78*t);
-        const px=sky==='evening'?(portraitSky ? .565:.49):.03;
         const end=sky==='evening'?(portraitSky ? .778:.82):sky==='day' ? .75-d:.97;
-        const startX=Math.max(0,left+px*span),endX=Math.min(width,left+end*span);
+        const endX=Math.min(width,left+end*span);
         if (endX<=startX) continue;
         const length=endX-startX;
         water.globalAlpha=.61*clamp(i/15)*clamp((last-d)*12);
@@ -105,7 +121,7 @@
       water.globalAlpha=1;
     }
     for (const m of motes) {
-      const distance=.01+Math.pow(m.v,1.6);
+      const distance=m.distance;
       const py=horizon+(maxD-4)*distance+sin(t*1.16+m.seed)*distance*3;
       const center=m.z<.62;
       const px=(center?sun+(m.u-.5)*width*(.19+distance*.35):width*m.u)
@@ -201,15 +217,19 @@
       const a=pow(.5+.5*sin(m.seed+t*speed*2.3),4);
       if(a<.04)continue;
       if(m.z>.85)glow(u,v,8*speed,a*.31);
-      flare(ctx,u,v,1.4+pow(m.z,4)*6,a*.87);
+      flare(ctx,u,v,m.size,a*.87);
     }
   }
   function render(now) {
     frame=0;
     if (!canRun())return;
-    const active=Math.abs(x-targetX)+Math.abs(y-targetY)+Math.abs(depth-targetDepth)>.002;
+    const moving=abs(x-targetX)+abs(y-targetY)>.002;
+    const active=moving || abs(depth-targetDepth)>.002;
+    // Follow input smoothly, but don't redraw the sea and sky at the
+    // pointer's refresh rate, especially on 90/120 Hz screens.
+    const paint=now-lastPaint>=(width<760 ? 39:31);
     const delta=previous ? Math.min(.065,(now-previous)/1000) : .016;
-    if(active || delta>=(width<760 ? .039:.031)) {
+    if(paint || (active && delta>=.015)) {
       previous=now;
       elapsed+=delta;
       const ease=1-exp(-delta*6.2);
@@ -220,10 +240,16 @@
       dy=height*((.5-y)*.024-depth*.017+.003*cos(elapsed*.22));
       scale=1.068+depth*.055;
       view.style.transform='translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
-      cover.style.translate=((x-.5)*13).toFixed(2)+'px '+((y-.5)*10).toFixed(2)+'px';
-      cover.style.setProperty('--angle',((x-.5)*.7).toFixed(3)+'deg');
-      cover.style.setProperty('--turn',((x-.5)*6).toFixed(2)+'deg');
-      cover.style.setProperty('--tilt',((.5-y)*5).toFixed(2)+'deg');
+      if (moving || moveCover) {
+        cover.style.translate=((x-.5)*13).toFixed(2)+'px '+((y-.5)*10).toFixed(2)+'px';
+        cover.style.setProperty('--angle',((x-.5)*.7).toFixed(3)+'deg');
+        cover.style.setProperty('--turn',((x-.5)*6).toFixed(2)+'deg');
+        cover.style.setProperty('--tilt',((.5-y)*5).toFixed(2)+'deg');
+        moveCover=moving;
+      }
+    }
+    if (paint) {
+      lastPaint=now;
       reflections(elapsed);
       ctx.save();
       ctx.globalAlpha=clamp((elapsed-changed)*1.85);
@@ -244,6 +270,9 @@
   function sync() {
     cancelAnimationFrame(frame);
     previous=0;
+    if (!width || !height || !waterHeight) return;
+    lastPaint=-Infinity;
+    moveCover=true;
     if (canRun()) frame=requestAnimationFrame(render);
     else if(paused) still();
   }
@@ -262,7 +291,7 @@
   }
   let lastRipple=-1;
   function point(e) {
-    if (paused || busy || document.hidden || !(e.target instanceof Element)) return;
+    if (!canRun() || !(e.target instanceof Element)) return;
     inside=true;
     targetX=clamp(e.clientX/width);
     targetY=clamp(e.clientY/height);

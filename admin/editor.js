@@ -46,11 +46,17 @@
     if (!urls.has(src)) urls.set(src, URL.createObjectURL(files.get(src)));
     return urls.get(src);
   }
-  function picture(image) {
+  function picture(image, size = 'preview') {
     const img = node('img');
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.alt = image.alt;
-    img.src = url(image.src);
+    const src = image[size] || image.preview || image.src;
+    if (src !== image.src) img.onerror = () => {
+      img.onerror = null;
+      img.src = url(image.src);
+    };
+    img.src = url(src);
     return img;
   }
   function prune() {
@@ -105,7 +111,7 @@
       thumb.append(icon('image'));
       const text = node('span');
       text.append(node('strong', post.title || '未命名作品'), node('small', [i === 0 && '首页', post.date, post.images.length + ' 张'].filter(Boolean).join(' · ')));
-      b.append(post.images.length ? picture(post.images[0]) : thumb, text);
+      b.append(post.images.length ? picture(post.images[0], 'thumb') : thumb, text);
       return b;
     }));
     icons();
@@ -257,7 +263,7 @@
       node('span', [p.date, p.location, p.category].filter(Boolean).join('　·　'), 'kicker'),
       node('h1', p.title || '未命名作品'), node('h3', p.subtitle),
       ...p.body.split(/\n\s*\n/).filter(Boolean).map(t => node('p', t)),
-      ...p.images.map(picture)
+      ...p.images.map(image => picture(image, 'src'))
     );
     $('proof').showModal();
     $('proof').scrollTop = 0;
@@ -321,10 +327,8 @@
     $('ratio').value = '0';
     for (const s of sliders) s.value = s.defaultValue;
   }
-  function encode() {
-    const out = node('canvas');
-    draw(out, 2560);
-    const as = type => new Promise(resolve => out.toBlob(resolve, type, .9));
+  function encode(out, quality) {
+    const as = type => new Promise(resolve => out.toBlob(resolve, type, quality));
     return as('image/webp').then(blob => blob?.type === 'image/webp' ? blob : as('image/jpeg'));
   }
   function stage(blob) {
@@ -332,6 +336,31 @@
     const src = 'photos/p-' + uid() + (blob.type === 'image/webp' ? '.webp' : '.jpg');
     files.set(src, blob);
     return src;
+  }
+  async function exportPhoto() {
+    // Downsample the finished edit so all sizes have the same crop and colour.
+    const out = node('canvas');
+    draw(out, 2560);
+    const longest = Math.max(out.width, out.height);
+    async function resize(limit, quality, fallback) {
+      if (longest <= limit) return fallback;
+      const small = node('canvas');
+      small.width = Math.max(1, Math.round(out.width * limit / longest));
+      small.height = Math.max(1, Math.round(out.height * limit / longest));
+      const ctx = small.getContext('2d', { alpha: false });
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(out, 0, 0, small.width, small.height);
+      const blob = await encode(small, quality);
+      return blob && blob.size < fallback.size ? blob : fallback;
+    }
+    const original = await encode(out, .9);
+    if (!original) throw new Error('图片编码失败');
+    const medium = await resize(1024, .83, original);
+    const tiny = await resize(200, .75, medium);
+    const src = stage(original);
+    const preview = medium === original ? src : stage(medium);
+    const thumb = tiny === medium ? preview : stage(tiny);
+    return { src, preview, thumb };
   }
 
   async function adjust(image) {
@@ -379,7 +408,7 @@
     $('work').textContent = '正在生成调整后的照片…';
     $('busy').showModal();
     try {
-      target.src = stage(await encode());
+      Object.assign(target, await exportPhoto());
       $('adjust').close();
       update();
     } catch { alert('无法导出照片，请重试。'); }
@@ -400,7 +429,7 @@
           source = new Image();
           source.src = link;
           await source.decode();
-          current().images.push({ src: stage(await encode()), alt: '' });
+          current().images.push({ ...await exportPhoto(), alt: '' });
         } catch { skipped.push(file.name); }
         finally { URL.revokeObjectURL(link); source = null; }
       }
@@ -441,7 +470,9 @@
       alert('请先为第 ' + (selected + 1) + ' 篇作品填写标题、日期并添加至少一张照片。');
       return;
     }
-    $('summary').textContent = '将发布 ' + doc.posts.length + ' 篇作品，上传 ' + Albums.additions(doc, base).length + ' 张新照片。首篇为「' + doc.posts[0].title + '」。';
+    const additions = new Set(Albums.additions(doc, base));
+    const photos = new Set(doc.posts.flatMap(p => p.images.map(image => image.src)).filter(src => additions.has(src)));
+    $('summary').textContent = '将发布 ' + doc.posts.length + ' 篇作品，上传 ' + photos.size + ' 张新照片及配套预览图。首篇为「' + doc.posts[0].title + '」。';
     $('token-label').hidden = $('confirm').hidden = false;
     $('cancel').textContent = '取消';
     progress('');

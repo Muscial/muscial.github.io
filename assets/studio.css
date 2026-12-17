@@ -72,15 +72,20 @@ nav a:is(:hover,[aria-current]):after{transform:scaleX(1)}
 .studio{background:#081633;color:#fff;isolation:isolate;--mist:#d9e9ff;--ocean:#071433;--line:#e2f3ff4a}
 .studio[data-sky=day]{--mist:#d2faff;--ocean:#052f4e}
 .studio[data-sky=evening]{--mist:#ffe2cb;--ocean:#230f2a}
-.scene,.view,.sky-layer,.air,.shade,.veil{position:absolute;inset:0;pointer-events:none}
+.scene,.view,.sky-frame,.sky-frame img,.air,.shade,.veil{position:absolute;inset:0;pointer-events:none}
 .scene{position:fixed;z-index:-1;overflow:hidden;contain:strict}
-.scene canvas,.sky-layer{width:100%;height:100%;max-width:none}
+.scene canvas,.sky-frame img{width:100%;height:100%;max-width:none}
 .scene .water{position:absolute;bottom:0;left:0;height:56%;opacity:0;transition:opacity .45s}
 .scene .water.live{opacity:1}
-.view{transform:scale(1.068);will-change:transform}
+.view{transform:scale(1.068);will-change:transform;overflow:hidden}
 .scene picture{display:contents}
-.sky-layer{object-fit:fill;opacity:0;transition:opacity 1.08s}
-[data-sky=night] .night,[data-sky=day] .day,[data-sky=evening] .evening{opacity:1}
+.sky-frame{opacity:0;transition:opacity .46s ease-in-out}
+.sky-frame.night{background:linear-gradient(#061334,#165cc6 45%,#da98c6 71%,#0f3863 76%,#09102a)}
+.sky-frame.day{background:linear-gradient(#2363a6,#80cee0 63%,#2889ad 66%,#d6aa89)}
+.sky-frame.evening{background:linear-gradient(#362155,#c9587a 44%,#ffb35f 66%,#893666 75%,#241d49)}
+[data-sky=night] .sky-frame.night,[data-sky=day] .sky-frame.day,[data-sky=evening] .sky-frame.evening{opacity:1}
+.sky-layer{opacity:0;transition:opacity .32s ease-out}
+.sky-layer.loaded{opacity:1}
 .shade{background:linear-gradient(180deg,#04144170,transparent 20%,transparent 71%,#08143c8c),radial-gradient(ellipse 42% 50% at 17% 46%,#091a5666,transparent)}
 [data-sky=day] .shade{background:linear-gradient(#04234fa3,transparent 20%,transparent 73%,#092949b0 100%),radial-gradient(ellipse 42% 50% at 17% 46%,#06387688,transparent)}
 [data-sky=evening] .shade{background:linear-gradient(#24143666,transparent 20%,transparent 73%,#1b122fa6),radial-gradient(ellipse 42% 50% at 17% 46%,#31153686,transparent)}
@@ -102,8 +107,8 @@ nav a:is(:hover,[aria-current]):after{transform:scaleX(1)}
 #cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) var(--y,45%);pointer-events:none}
 #cover img:not(.underlay,.ready,.outgoing){opacity:0}
 .image-window{position:absolute;overflow:hidden;inset:0;isolation:isolate}
-#cover img.ready{animation:develop .75s var(--ease)}
-#cover img.outgoing{z-index:1;animation:slideOut .73s var(--ease) both}
+#cover img.ready{animation:develop .36s var(--ease)}
+#cover img.outgoing{z-index:1;animation:slideOut .44s var(--ease) both}
 #cover[data-direction=back] img.outgoing{animation-name:slideBack}
 @keyframes slideOut{from{clip-path:inset(0)}to{clip-path:inset(0 100% 0 0);transform:scale(1.055)}}
 @keyframes slideBack{from{clip-path:inset(0)}to{clip-path:inset(0 0 0 100%);transform:scale(1.055)}}
@@ -163,14 +168,14 @@ h1.extra{font-size:clamp(26px,3.4vw,82px);overflow-wrap:anywhere;display:-webkit
 .print img,.card img{width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) var(--y,45%);pointer-events:none}
 .print[aria-pressed=true]{opacity:1;transform:translateY(-6px);box-shadow:0 0 0 2px white,0 5px 20px #0003}
 .print:hover{opacity:1}
-#time{right:var(--side);gap:4px;background:#061d425e;border-radius:40px;padding:4px;backdrop-filter:blur(12px);border:1px solid #fff6}
-#time-notice{position:absolute;right:var(--side);bottom:calc(6svh + 64px);font-size:13px}
-#time button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background .38s,color .38s}
+#time{right:var(--side);gap:4px;background:#061d4282;border-radius:40px;padding:4px;border:1px solid #fff6;z-index:3;touch-action:manipulation}
+#time-notice{position:absolute;right:var(--side);bottom:calc(6svh + 64px);font-size:13px;pointer-events:none}
+#time button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background .16s,color .16s}
 #time svg{width:21px;height:21px}
 #time button:hover{background:#ffffff35}
 #time button{position:relative}
 #time button[aria-pressed=true]{color:#254d79}
-.dial{position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 12px #04173624;left:4px;top:4px;transform:translateX(calc(var(--slot)*48px));transition:transform .6s cubic-bezier(.25,.9,.28,1.12)}
+.dial{pointer-events:none;position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 12px #04173624;left:4px;top:4px;transform:translateX(calc(var(--slot)*48px));transition:transform .24s cubic-bezier(.25,.9,.28,1)}
 #home[data-time=night]{--slot:2}
 #home[data-time=evening]{--slot:1}
 #home[data-time=day]{--slot:0}
@@ -276,6 +281,7 @@ dialog[open]{animation:slide .55s var(--ease)}
 .close{top:max(22px,env(safe-area-inset-top));right:max(var(--side),env(safe-area-inset-right))}
 #lightbox{height:100dvh}
 #lightbox figure{position:relative}
+#lightbox figure img{position:absolute;inset:0}
 @media(max-width:1120px){
   .scroll{display:none}
   .brand span{font-size:20px}.brand small{font-size:11px}.brand svg{width:33px}
@@ -285,7 +291,7 @@ dialog[open]{animation:slide .55s var(--ease)}
   .tools:before{display:none}
 }
 @media(max-aspect-ratio:7/5){
-  .sky-layer{width:130%;left:-15%}
+  .sky-frame{width:130%;left:-15%}
   #caption{left:7%;width:41%}
   .meta{gap:11px}
   .meta i{width:26px}
@@ -345,9 +351,9 @@ dialog[open]{animation:slide .55s var(--ease)}
 }
 @media(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait){
   .stage{display:flex;flex-direction:column;justify-content:space-between;min-height:540px;padding-bottom:max(4svh,calc(env(safe-area-inset-bottom) + 12px))}
-  .sky-layer{width:max(149%,151svh);left:71%;transform:translateX(-50%)}
-  .sky-layer.night{left:83%;width:max(155%,169svh)}
-  .sky-layer.evening{width:max(132%,90svh);left:68%;transform:translateX(-60.2%)}
+  .sky-frame{width:max(149%,151svh);left:71%;transform:translateX(-50%)}
+  .sky-frame.night{left:83%;width:max(155%,169svh)}
+  .sky-frame.evening{width:max(132%,90svh);left:68%;transform:translateX(-60.2%)}
   [data-sky=evening] .shade{background:linear-gradient(#180d3773,transparent 19%,transparent 62%,#120f268c),radial-gradient(ellipse 82% 21% at 32% 26%,#3716299e,transparent)}
   .shade{background:linear-gradient(180deg,#0614334f,transparent 51%,#0714341f 75%,#061536b8 100%),radial-gradient(ellipse 77% 30% at 24% 33%,#08195366,transparent)}
   header{flex:none}
@@ -361,10 +367,11 @@ dialog[open]{animation:slide .55s var(--ease)}
   .open{font-size:13px;gap:12px;min-height:40px;margin-top:1svh}
   #cover,#cover:hover{flex:none;position:relative;inset:auto;width:min(83%,49svh);align-self:center;transform:none}
   #controls{position:relative;inset:auto;width:94%;gap:3vw;justify-content:center;align-self:center;padding:6px 0 0}
-  #time{top:calc(12svh + env(safe-area-inset-top));bottom:auto;right:4%;padding:2px;gap:2px;flex-direction:column}
-  #time button{width:39px;height:39px}
-  .dial{left:2px;top:2px;width:39px;height:39px;transform:translateY(calc(var(--slot)*41px))}
-  #time-notice{top:calc(13svh + 123px + env(safe-area-inset-top));bottom:auto}
+  #time{top:max(80px,calc(12svh + env(safe-area-inset-top)));bottom:auto;right:4%;padding:2px;gap:0;flex-direction:column}
+  #time button{width:44px;height:44px}
+  .dial{left:2px;top:2px;transform:translateY(calc(var(--slot)*44px))}
+  #time-notice{top:calc(12svh + 142px + env(safe-area-inset-top));bottom:auto;background:#061433d9;border-radius:12px;padding:4px 8px}
+  #time-notice:empty{display:none}
   .scroll{display:none}
   #prints{gap:2vw}
   .print{width:clamp(32px,10.45vw,65px);aspect-ratio:.8}
@@ -376,15 +383,13 @@ dialog[open]{animation:slide .55s var(--ease)}
   header{height:60px}
   .meta{font-size:10px;gap:8px}
   .meta time{font-size:10px}
-  #time button{width:38px;height:38px}
-  .dial{width:38px;height:38px;transform:translateY(calc(var(--slot)*40px))}
-  #time{top:calc(11svh + env(safe-area-inset-top))}
+  #time{top:calc(64px + env(safe-area-inset-top))}
   #cover{width:min(80%,45svh)}
 }
 @media(max-width:760px) and (orientation:landscape),(max-height:540px) and (orientation:landscape){
   .legend{display:none}
   .stage{min-height:310px}header{height:56px}
-  .sky-layer{width:100%;left:0}
+  .sky-frame{width:100%;left:0}
   #caption{top:46%;left:6%;width:41%}
   #cover{width:min(34vw,65svh);left:76%;top:46%}
   #time{top:auto;bottom:4svh;right:4%;gap:0;padding:2px}

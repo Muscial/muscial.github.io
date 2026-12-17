@@ -23,6 +23,12 @@ const Albums = (() => {
           const src = read(photo, 'src');
           if (!localPhoto.test(src)) fail('照片路径无效，请检查 photos 目录中的文件名。');
           const image = { src, alt: read(photo, 'alt') };
+          for (const key of ['preview', 'thumb']) {
+            if (photo[key] === undefined) continue;
+            const path = read(photo, key);
+            if (!localPhoto.test(path)) fail('预览图路径无效，请检查 photos 目录中的文件名。');
+            image[key] = path;
+          }
           if (Array.isArray(photo.focus) && photo.focus.length === 4 &&
               photo.focus.every(n => Number.isFinite(n) && n >= 0 && n <= 100)) {
             image.focus = photo.focus.slice();
@@ -62,7 +68,10 @@ const Albums = (() => {
     });
   }
 
-  const sources = doc => new Set(doc.posts.flatMap(p => p.images.map(image => image.src)));
+  // Small photos may share the same file for several sizes.
+  const sources = doc => new Set(doc.posts.flatMap(p =>
+    p.images.flatMap(({ src, preview, thumb }) => [src, preview, thumb].filter(Boolean))
+  ));
   const equal = (a, b) => JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
   const additions = (doc, base) => {
     const known = sources(base);
@@ -123,7 +132,7 @@ const Albums = (() => {
       content: JSON.stringify(clean, null, 2) + '\n'
     }];
     for (const [index, src] of uploads.entries()) {
-      notify('正在上传照片 ' + (index + 1) + ' / ' + uploads.length);
+      notify('正在上传图片文件 ' + (index + 1) + ' / ' + uploads.length);
       const blob = await github('/git/blobs', 'POST', {
         content: await toBase64(files.get(src)), encoding: 'base64'
       });

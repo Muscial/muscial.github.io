@@ -19,17 +19,43 @@ function icon(name) {
 function drawIcons() {
   window.lucide?.createIcons({attrs:{'aria-hidden':'true'}});
 }
-// Use smaller prints for the original sample photos only. Uploaded photos keep their own URLs.
+// Keep large photographs out of the first screen and fetch prints near the viewport.
 const printsPattern = /^photos\/(?:summer-[13]|cherry-[13]|tide-[13]|window-[12]|sunflowers-[14]|shore-[12])\.webp$/;
-function picture(pic,lazy = true,preview = false) {
+const smallPattern = /^photos\/(?:summer|cherry|tide|window|sunflowers)-1\.webp$/;
+function photoSource(pic,size) {
+  if (size==='full') return pic.src;
+  if (size==='thumb') {
+    if (pic.thumb) return pic.thumb;
+    if (smallPattern.test(pic.src)) return pic.src.replace('photos/','assets/quick/');
+  }
+  if (pic.preview) return pic.preview;
+  return printsPattern.test(pic.src) ? pic.src.replace('photos/','assets/prints/') : pic.src;
+}
+const nearScreen = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  for (const {isIntersecting,target} of entries) if (isIntersecting) {
+    nearScreen.unobserve(target);
+    target.src=target.dataset.src;
+    delete target.dataset.src;
+  }
+},{rootMargin:'160px 0px'}) : null;
+function picture(pic,lazy=true,size='preview',priority='auto') {
   const img = node('img');
-  if (lazy) img.loading = 'lazy';
   img.alt = pic.alt;
   img.draggable = false;
-  if (preview && printsPattern.test(pic.src)) {
-    img.onerror = () => { img.onerror = null; img.src = pic.src; };
-    img.src = pic.src.replace('photos/', 'assets/prints/');
-  } else img.src = pic.src;
+  img.decoding = 'async';
+  img.fetchPriority = priority;
+  const path = photoSource(pic,size);
+  if (path !== pic.src) img.onerror = () => {
+    img.onerror=null;
+    img.src=pic.src;
+  };
+  if (lazy && nearScreen) {
+    img.dataset.src=path;
+    nearScreen.observe(img);
+  } else {
+    if (lazy) img.loading='lazy';
+    img.src=path;
+  }
   return img;
 }
 function link(post,cls) {
@@ -64,11 +90,10 @@ function select(i) {
     prints.children[k].setAttribute('aria-pressed',k===current);
   }
   const cover = $('#cover');
-  const outgoing = cover.querySelector('.ready, .underlay')?.cloneNode();
+  const outgoing = (cover.querySelector('.ready') || cover.querySelector('.underlay'))?.cloneNode();
   cover.dataset.direction = i < previous ? 'back' : 'next';
   const photo = p.images[0];
-  const shot = focus(picture(photo,false),photo);
-  shot.fetchPriority = 'high';
+  const shot = focus(picture(photo,false,'preview','high'),photo);
   cover.href = '#p/' + p.id;
   cover.setAttribute('aria-label','查看组照 · ' + p.title);
   cover.hidden = false;
@@ -87,15 +112,19 @@ function select(i) {
     // A suppressed or interrupted animation may never fire an animation event.
     setTimeout(retire,900);
   }
-  if (print.complete && print.naturalWidth && print.src !== shot.src) {
+  if (print.src !== shot.src) {
     const underlay = print.cloneNode();
     underlay.className = 'underlay';
+    underlay.alt = '';
     windowFrame.append(underlay);
   }
-  shot.onload = () => shot.classList.add('ready');
-  shot.onerror = () => { if (!windowFrame.querySelector(".underlay")) shot.alt=photo.alt; else shot.remove(); };
+  function ready() {
+    shot.classList.add('ready');
+    const underlay = windowFrame.querySelector('.underlay');
+    if (underlay) setTimeout(()=>underlay.remove(),420);
+  }
+  shot.onload = ready;
   windowFrame.append(shot);
-  if (shot.complete && shot.naturalWidth) shot.classList.add('ready');
   const legend = node('span',null,'legend');
   if (p.location) legend.append(icon('map-pin'),node('span',p.location));
   legend.append(node('small',pad(p.images.length)+' 张'));
@@ -142,10 +171,13 @@ function focus(img,pic) {
 }
 function showCollection(category) {
   const filtered = posts.filter(p => !category || p.category === category);
-  for (const card of $('#albums').children) entrance?.unobserve(card);
+  for (const card of $('#albums').children) {
+    entrance?.unobserve(card);
+    nearScreen?.unobserve(card.querySelector('img'));
+  }
   $('#albums').replaceChildren(...filtered.map(p => {
     const card = link(p,'card'), fig = node('figure'), row = node('figcaption');
-    const thumbnail = focus(picture(p.images[0],true,true),p.images[0]);
+    const thumbnail = focus(picture(p.images[0],true,'preview','low'),p.images[0]);
     const index = node('span',pad(p.images.length),'frames');
     index.prepend(icon('images'));
     fig.append(thumbnail,index);
@@ -167,7 +199,7 @@ function render() {
   }
   featured.forEach((p,i) => {
     const pic = p.images[0];
-    const img = focus(picture(pic,false,true),pic);
+    const img = focus(picture(pic,false,'thumb'),pic);
     img.alt = '';
     const b = node('button',null,'print');
     b.setAttribute('aria-label','切换到' + p.title);
@@ -197,7 +229,7 @@ function render() {
     if (!wide.matches || !post || lastPreview === post) return;
     lastPreview = post;
     const photo = post.images.at(-1);
-    const img = picture(photo, !preview.childElementCount, true);
+    const img = picture(photo, !preview.childElementCount);
     img.alt = '';
     const show = () => {
       if (lastPreview !== post) return;
@@ -215,10 +247,10 @@ function render() {
     text.append(node('h3',p.title),node('p',p.body.split('\n')[0]));
     row.addEventListener('pointerenter',()=>showPreview(p));
     row.addEventListener('focus',()=>showPreview(p));
-    row.append(picture(p.images.at(-1),true,true),node('time',displayDate(p)),text,icon('arrow-up-right'));
+    row.append(picture(p.images.at(-1),true,'thumb'),node('time',displayDate(p)),text,icon('arrow-up-right'));
     $('#notes').append(row);
   }
-  $('#about-image').append(picture(posts[0].images.at(-1),true,posts[0].images.at(-1).src==='photos/summer-3.webp'));
+  $('#about-image').append(picture(posts[0].images.at(-1)));
   reveal(document.querySelectorAll('.page h2, .note, #about-image, #about p'));
   $('#year').textContent = new Date().getFullYear();
   drawIcons();
@@ -261,6 +293,7 @@ function renderArticle(p) {
   title.id = 'article-title';
   const meta = node('div',null,'story-meta');
   meta.textContent = [displayDate(p),p.location,p.category].filter(Boolean).join('　/　');
+  story.querySelectorAll('img[data-src]').forEach(img=>nearScreen?.unobserve(img));
   story.replaceChildren(title,meta);
   if (p.subtitle) {
     const sub = node('div',p.subtitle,'byline');
@@ -317,9 +350,17 @@ function showPhoto(index) {
   const photos = article.images;
   const direction = (index-selectedPhoto+photos.length)%photos.length===1 ? 1 : -1;
   selectedPhoto = index;
-  const image = picture(photos[selectedPhoto],false);
+  const photo = photos[selectedPhoto];
+  const image = picture(photo,false,'full','high');
+  const figure = $('#lightbox figure');
   image.style.setProperty('--step',direction*24+'px');
-  $('#lightbox figure').replaceChildren(image);
+  const plate = $('#story').querySelectorAll('.plate img')[index];
+  if (plate?.naturalWidth && plate.src !== image.src) {
+    const preview = plate.cloneNode();
+    preview.alt = '';
+    image.onload = () => preview.remove();
+    figure.replaceChildren(preview,image);
+  } else figure.replaceChildren(image);
   $('#light-index').textContent = pad(selectedPhoto+1)+' / '+pad(photos.length);
   $('.light-prev').hidden = $('.light-next').hidden = photos.length < 2;
   if (!light.open) light.showModal();
@@ -466,48 +507,70 @@ musicPanel.addEventListener('keydown',e=>{
   if (e.key==='Escape') toggleMusic(false);
   if (e.key==='ArrowLeft' || e.key==='ArrowRight') e.stopPropagation();
 });
-// The art is rendered in layers so changing the time of day never interrupts a portrait.
+// Selection is synchronous. A delayed response may sharpen its own frame only.
 const timeButtons = [...document.querySelectorAll('#time button')];
-async function setTime(next) {
-  home.dataset.request = next;
-  const layer = $('.sky-layer.'+next);
-  if (!layer.src && layer.dataset.src) {
-    const source = layer.closest('picture')?.querySelector('source');
-    if(source) source.srcset = source.dataset.srcset;
-    layer.src = layer.dataset.src;
-  }
-  try {
-    await layer.decode();
-  } catch {
-    if (layer.dataset.src) layer.removeAttribute('src');
-    if (home.dataset.request===next) {
-      const error = $('#time-notice');
-      error.textContent = '场景未能加载，请重试。';
-      setTimeout(()=>{error.textContent=''},4000);
-    }
-    return;
-  }
-  if (home.dataset.request !== next) return;
-  home.dataset.time = next;
-  document.body.dataset.sky = next;
-  document.querySelector('meta[name="theme-color"]').content = {night:'#080e32',day:'#115994',evening:'#442453'}[next];
-  document.dispatchEvent(new Event('skychange'));
-  $('#time-notice').textContent = '';
-  const url = new URL(location.href);
+const layers = new Map(timeButtons.map(b=>[b.dataset.time,$('.sky-layer.'+b.dataset.time)]));
+const notice = $('#time-notice');
+let sharpenTimer, noticeTimer;
+function sharpen(name,priority='high') {
+  const layer = layers.get(name);
+  if (priority==='high') layer.fetchPriority=priority;
+  if (layer.hasAttribute('src')) return;
+  const source = layer.closest('picture')?.querySelector('source');
+  layer.fetchPriority=priority;
+  layer.onload=()=>{
+    layer.classList.add('loaded');
+    if (document.body.dataset.sky===name) notice.textContent='';
+  };
+  layer.onerror=()=>{
+    layer.classList.remove('loaded');
+    source?.removeAttribute('srcset');
+    layer.removeAttribute('src');
+    if (document.body.dataset.sky!==name) return;
+    notice.textContent='正在显示预览，轻点场景重试';
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>{notice.textContent=''},3500);
+  };
+  if (source) source.srcset=source.dataset.srcset;
+  layer.src=layer.dataset.src;
+}
+function setTime(next,initial=false) {
+  if (!layers.has(next)) return;
+  const changed=document.body.dataset.sky!==next;
+  if (!initial && !changed && layers.get(next).hasAttribute('src')) return;
+  clearTimeout(sharpenTimer);
+  notice.textContent='';
+  home.dataset.time=next;
+  document.body.dataset.sky=next;
+  for (const b of timeButtons) b.setAttribute('aria-pressed',b.dataset.time===next);
+  document.querySelector('meta[name="theme-color"]').content={night:'#080e32',day:'#115994',evening:'#442453'}[next];
+  if (changed) document.dispatchEvent(new Event('skychange'));
+  if (initial) sharpen(next,'auto');
+  else sharpenTimer=setTimeout(()=>sharpen(next),85);
+  const url=new URL(location.href);
   if (url.searchParams.has('sky') && url.searchParams.get('sky')!==next) {
     url.searchParams.set('sky',next);
     history.replaceState(history.state,'',url);
   }
-  try { sessionStorage.setItem('haru-sky-v2',next) } catch { /* Continue without storage */ }
-  for (const b of timeButtons) b.setAttribute('aria-pressed', b.dataset.time===next);
+  try { sessionStorage.setItem('haru-sky-v2',next) } catch { /* Storage is optional */ }
 }
-timeButtons.forEach(b=>b.onclick=()=>setTime(b.dataset.time));
-const requestedSky = new URLSearchParams(location.search).get('sky');
-if (['day','evening','night'].includes(requestedSky)) setTime(requestedSky);
-else try {
-  const preferred = sessionStorage.getItem('haru-sky-v2');
-  if (['evening','day'].includes(preferred)) setTime(preferred);
-} catch { /* Storage is optional */ }
+for (const button of timeButtons) button.onclick=()=>setTime(button.dataset.time);
+let initialSky=new URLSearchParams(location.search).get('sky');
+if (!layers.has(initialSky)) {
+  try { initialSky=sessionStorage.getItem('haru-sky-v2') } catch { /* Storage is optional */ }
+}
+setTime(layers.has(initialSky)?initialSky:'night',true);
+const connection=navigator.connection;
+if (!connection?.saveData && !/2g|3g/.test(connection?.effectiveType)) {
+  window.addEventListener('load',()=>{
+    const warm=()=>{
+      if (document.hidden || reader.open || light.open) return;
+      for (const name of layers.keys()) if (name!==document.body.dataset.sky) sharpen(name,'low');
+    };
+    if (window.requestIdleCallback) requestIdleCallback(warm,{timeout:2200});
+    else setTimeout(warm,850);
+  },{once:true});
+}
 drawIcons();
 fetch('content.json').then(r=>{
   if (!r.ok) throw Error(r.status);

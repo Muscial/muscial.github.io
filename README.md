@@ -6,7 +6,9 @@
 
 [星夜](https://muscial.github.io/?sky=night)、[晴昼](https://muscial.github.io/?sky=day)和[黄昏](https://muscial.github.io/?sky=evening)共用一片贯穿首页、写真集和摄影手记的动态背景。首页默认星夜，选择会在当前标签页保留。移动鼠标或轻触水面可改变视角并激起涟漪。右上方可暂停场景，开启系统「减少动态效果」时默认静止。
 
-点击底部照片切换组照，点击大图或「查看组照」打开相册。手机可在画面上左右滑动。
+点击底部照片切换组照，点击大图或「查看组照」打开相册。手机可在画面上左右滑动。三个场景共用轻量预览，切换时会立即响应。高清背景加载失败时可再次点击当前场景重试。
+
+后台给新上传或重新编辑的照片自动生成预览图和缩略图，首页、写真集和手记按需加载。点击组照中的照片查看大图。旧作品只提供原图时仍可显示。
 
 点首页右上角的「音乐」选择电影，再点播放。默认是《你的名字。》的《三葉のテーマ》，还可切换到《天气之子》的《Grand Escape》和《铃芽之旅》的《すずめ feat. 十明》。收起播放器可边听边看照片，关闭面板会停止播放。本站按需加载 Apple Music 官方播放器，未登录时实测每首可试听约 30 秒。曲目可用性与播放时长由平台决定，面板也提供网易云音乐单曲链接。
 
@@ -23,6 +25,8 @@
 5. 点「发布」，输入仅授权给 Muscial/muscial.github.io 的 GitHub [细粒度令牌](https://github.com/settings/personal-access-tokens/new)。选择 Repository permissions 下的 Contents 为 Read and write。建议设置较短的有效期。浏览器只在本次发布时把令牌发给 GitHub API，网站代码不存储令牌。
 
 ## 发布和版本
+
+加载和场景切换优化前的版本保存在 [backup/yukimi-orbit](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-orbit)。
 
 编辑器可以公开访问，写入权限由 GitHub 验证。发布会把照片和 content.json 合并为默认分支的一次提交，随后 GitHub Pages 部署。若内容已变化，先保留本地改动，确认部署完成，再重新载入网站内容并合并改动。
 
