@@ -66,7 +66,7 @@
       geometry.set(img,{
         left:(bounds.left-box.left)*width/box.width,
         span:bounds.width*width/box.width,
-        portraitSky:img.classList.contains('evening') && matchMedia(img.previousElementSibling.media).matches
+        portraitSky:matchMedia(img.previousElementSibling.media).matches
       });
     }
     ({left,span,portraitSky}=geometry.get(layer));
@@ -95,7 +95,7 @@
     if (t-changed<.95 || !layer.complete || !layer.naturalWidth) return;
     if (!sea.classList.contains('live')) sea.classList.add('live');
     const horizon=height*(portraitSky ? .456:palette.line)-(height-waterHeight);
-    const sun=left+span*(portraitSky ? .602:palette.sun);
+    const sun=left+span*(portraitSky ? (sky==='evening'?.602:sky==='day'?.708:.598):palette.sun);
     water.clearRect(0,0,width,waterHeight);
     water.fillStyle=palette.light;
     const maxD=waterHeight-horizon;
@@ -103,9 +103,9 @@
     // Source coordinates are tied to the art, independent of screen aspect ratio.
     if (layer.naturalHeight) {
       const sx=layer.naturalWidth/span, sy=layer.naturalHeight/height;
-      const last=sky==='day' ? .29:sky==='night'?1:.91;
+      const last=sky==='day' ? (portraitSky?.155:.29):sky==='night'?1:.91;
       const band=Math.max(1.5,maxD/(width<760 ? 48:68));
-      const px=sky==='evening'?(portraitSky ? .565:.49):.03;
+      const px=sky==='evening'?(portraitSky ? .565:.49):sky==='day'&&portraitSky?.25:.03;
       const startX=Math.max(0,left+px*span);
       for (let i=0;i<maxD*last;i+=band) {
         const d=i/maxD, v=i+horizon;
@@ -127,6 +127,7 @@
       const px=(center?sun+(m.u-.5)*width*(.19+distance*.35):width*m.u)
         +sin(t*.86+m.seed)*5*distance+12*(x-.5)*distance;
       const u=(px-left)/span;
+      if (sky==='day' && portraitSky && (distance>.22||u<.25))continue;
       if (sky==='day' && (distance>.5 || distance>.67-.57*u)) continue;
       if (sky==='evening' && (u<(portraitSky ? .565:.49) || u>(portraitSky ? .81:.91))) continue;
       const wave=sin(m.seed+t*(1.25+m.z*1.4)+distance*19);
@@ -175,40 +176,24 @@
     ctx.fillStyle=gradient;
     ctx.fillRect(px-r,py-r,2*r,2*r);
   }
-  function meteor(t) {
-    const k=t%7.8;
-    if(k>1.55)return;
-    const path=Math.floor(t/7.8)%3;
-    const headX=width*([.59,.97,.43][path]-.27*k),headY=height*(.045+.19*k);
-    ctx.save();
-    ctx.translate(headX,headY);
-    ctx.rotate(-Math.atan2(height*.19,width*.27));
-    const length=Math.min(width*.22,320);
-    const grad=ctx.createLinearGradient(0,0,length,0);
-    grad.addColorStop(0,'#fff');
-    grad.addColorStop(.18,'#8fe8ffba');
-    grad.addColorStop(1,'#68aaff00');
-    ctx.globalAlpha=sin(k*tau/3.1)*.92;
-    ctx.fillStyle=grad;
-    ctx.fillRect(0,0,length,1.5);
-    glow(0,0,15,.9);
-    flare(ctx,0,0,4,ctx.globalAlpha);
-    ctx.restore();
-  }
   function atmosphere(t,staticView=false) {
     ctx.clearRect(0,0,width,height);
+    ctx.save();
+    if (!staticView) {
+      ctx.translate(width/2+dx,height/2+dy);
+      ctx.scale(scale,scale);
+      ctx.translate(-width/2,-height/2);
+    }
+    window.paintHarbor?.(ctx,sky,t,left,span,height,portraitSky);
+    ctx.restore();
     if(sky==='day'){
       ctx.save();
       window.drawGulls?.(ctx,width,height,t,x,y);
       ctx.restore();
     }
     if(staticView)return;
-    if(sky==='night')meteor(t);
-    if(inside)glow(x*width,y*height,Math.min(width*.23,295),sky==='night' ? .18:.15);
-    if (sky==='evening') {
-      glow((left+span*(portraitSky ? .494:.438)-width/2)*scale+width/2+dx,(height*(portraitSky ? .376:.574)-height/2)*scale+height/2+dy,32+11*sin(t*2),.28+.2*sin(t*2));
-    }
-    const count=sky==='night'?105:sky==='evening'?62:22;
+    if(inside)glow(x*width,y*height,Math.min(width*.23,295),sky==='night' ? .12:.09);
+    const count=sky==='night'?73:sky==='evening'?37:14;
     for(let i=0;i<count;i++) {
       const m=motes[i], speed=.5+m.z;
       const u=m.u*width+(x-.5)*(12+35*speed)+10*sin(t*.31+m.seed);
@@ -299,6 +284,7 @@
     const h=(e.clientY-height/2-dy)/scale+height/2;
     const u=(w-left)/span;
     if(h<height*(portraitSky ? .456:palette.line)+3 || (sky==='day' && h>height*(.898-.217*u)))return;
+    if(sky==='day' && portraitSky && (u<.25 || h>height*.583))return;
     if(sky==='evening' && u<(portraitSky ? .565:.49))return;
     if(elapsed-lastRipple<.19 || e.target.closest('button, a'))return;
     ripples.push({x:w,y:h-height+waterHeight,start:elapsed});
@@ -322,6 +308,7 @@
   reduced.addEventListener('change',e=>setMotion(e.matches));
   toggle.onclick=()=>setMotion(!paused);
   new ResizeObserver(fit).observe(scene);
+  document.addEventListener('cloudready',()=>{if(paused && width)still()});
   skyChange();
   changed=-2;
   setMotion(paused);

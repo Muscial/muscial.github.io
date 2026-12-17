@@ -351,9 +351,9 @@ dialog[open]{animation:slide .55s var(--ease)}
 }
 @media(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait){
   .stage{display:flex;flex-direction:column;justify-content:space-between;min-height:540px;padding-bottom:max(4svh,calc(env(safe-area-inset-bottom) + 12px))}
-  .sky-frame{width:max(149%,151svh);left:71%;transform:translateX(-50%)}
-  .sky-frame.night{left:83%;width:max(155%,169svh)}
-  .sky-frame.evening{width:max(132%,90svh);left:68%;transform:translateX(-60.2%)}
+  .sky-frame{width:max(132%,90svh);left:68%;transform:translateX(-60.2%)}
+  .sky-frame.day{left:0;transform:none}
+  .sky-frame.night{left:60%;transform:translateX(-53%)}
   [data-sky=evening] .shade{background:linear-gradient(#180d3773,transparent 19%,transparent 62%,#120f268c),radial-gradient(ellipse 82% 21% at 32% 26%,#3716299e,transparent)}
   .shade{background:linear-gradient(180deg,#0614334f,transparent 51%,#0714341f 75%,#061536b8 100%),radial-gradient(ellipse 77% 30% at 24% 33%,#08195366,transparent)}
   header{flex:none}

@@ -16,6 +16,8 @@
 
 器材页代码和 Three.js 许可位于 gear 目录，银河背景为 assets/milkyway.webp。浏览器不支持 WebGL 2 时，机身、套机和镜头依次使用 assets/r8-orbit.webp、assets/r8-kit.webp 和 assets/lens-orbit.webp 展示。
 
+三个场景均配有独立横版与竖版构图，背景插画在 assets/harbor 目录。assets/harbor.js 负责流云、双流星、桥上车流、渡船和灯塔，assets/windows.js 记录原画窗灯坐标。场景重绘前的版本保存在 [backup/yukimi-flow](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-flow)。
+
 ## 首次换图
 
 1. 打开编辑后台，点「新建」或选择作品，填写标题、拍摄日期、地点、分类和正文。段落用空行隔开。副标题可用中文、日文或英文，简短英文会以手写体显示。

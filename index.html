@@ -12,31 +12,45 @@
   <link rel="preload" href="content.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/type/shippori.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/type.css?v=kaze1">
-  <link rel="stylesheet" href="assets/studio.css?v=flow1">
+  <link rel="stylesheet" href="assets/studio.css?v=port1">
   <script defer src="assets/studio-icons.js?v=flow1"></script>
   <script defer src="assets/studio.js?v=flow1"></script>
   <script defer src="assets/gulls.js?v=voyage1"></script>
-  <script defer src="assets/atmosphere.js?v=flow1"></script>
+  <script defer src="assets/windows.js?v=port1"></script>
+  <script defer src="assets/harbor.js?v=port1"></script>
+  <script defer src="assets/atmosphere.js?v=port1"></script>
 </head>
 <body class="studio" data-sky="night">
   <div class="scene" aria-hidden="true">
     <div class="view">
       <div class="sky-frame night">
-        <img alt="" decoding="async" class="mini" src="assets/quick/starfall-mini.webp">
-        <img alt="" decoding="async" class="sky-layer night" data-src="assets/quick/starfall.webp">
+        <picture>
+          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" srcset="assets/harbor/starfall-portrait-mini.webp">
+          <img alt="" decoding="async" class="mini" src="assets/harbor/starfall-mini.webp">
+        </picture>
+        <picture>
+          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/harbor/starfall-portrait.webp">
+          <img alt="" decoding="async" class="sky-layer night" data-src="assets/harbor/starfall.webp">
+        </picture>
       </div>
       <div class="sky-frame day">
-        <img alt="" decoding="async" class="mini" src="assets/quick/bay-mini.webp">
-        <img alt="" decoding="async" class="sky-layer day" data-src="assets/quick/bay.webp">
+        <picture>
+          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" srcset="assets/harbor/bay-portrait-mini.webp">
+          <img alt="" decoding="async" class="mini" src="assets/harbor/bay-mini.webp">
+        </picture>
+        <picture>
+          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/harbor/bay-portrait.webp">
+          <img alt="" decoding="async" class="sky-layer day" data-src="assets/harbor/bay.webp">
+        </picture>
       </div>
       <div class="sky-frame evening">
         <picture>
-          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" srcset="assets/quick/afterglow-portrait-mini.webp">
-          <img alt="" decoding="async" class="mini" src="assets/quick/afterglow-mini.webp">
+          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" srcset="assets/harbor/afterglow-portrait-mini.webp">
+          <img alt="" decoding="async" class="mini" src="assets/harbor/afterglow-mini.webp">
         </picture>
         <picture>
-          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/quick/afterglow-portrait.webp">
-          <img alt="" decoding="async" class="sky-layer evening" data-src="assets/quick/afterglow.webp">
+          <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/harbor/afterglow-portrait.webp">
+          <img alt="" decoding="async" class="sky-layer evening" data-src="assets/harbor/afterglow.webp">
         </picture>
       </div>
       <canvas class="water"></canvas>
