@@ -12,11 +12,27 @@
   <link rel="preload" href="content.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/ming.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/starfall.webp" as="image">
-  <link rel="stylesheet" href="assets/studio.css?v=meteor2">
+  <link rel="stylesheet" href="assets/studio.css?v=voyage1">
   <script defer src="assets/lucide.min.js"></script>
-  <script defer src="assets/studio.js?v=meteor2"></script>
+  <script defer src="assets/gulls.js?v=voyage1"></script>
+  <script defer src="assets/studio.js?v=voyage1"></script>
+  <script defer src="assets/atmosphere.js?v=voyage1"></script>
 </head>
-<body>
+<body class="studio" data-sky="night">
+  <div class="scene" aria-hidden="true">
+    <div class="view">
+      <img alt="" src="assets/starfall.webp" class="sky-layer night" fetchpriority="high">
+      <img alt="" data-src="assets/bay.webp" class="sky-layer day">
+      <picture>
+        <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/afterglow-portrait.webp">
+        <img alt="" data-src="assets/afterglow.webp" class="sky-layer evening">
+      </picture>
+      <canvas class="water"></canvas>
+    </div>
+    <canvas class="air"></canvas>
+    <div class="shade"></div>
+    <div class="veil"></div>
+  </div>
   <main>
     <section id="home" class="stage" data-time="night" aria-label="人像精选" aria-roledescription="轮播图">
       <header>
@@ -29,17 +45,11 @@
         </nav>
         <div class="tools">
           <button id="sound" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐"><i data-lucide="audio-lines"></i><span>音乐 <b>关</b></span></button>
+          <button id="motion" aria-label="暂停场景动效" title="暂停场景动效" hidden><i data-lucide="pause"></i></button>
           <button id="expand" aria-label="全屏浏览" title="全屏浏览"><i data-lucide="maximize"></i></button>
           <button id="toggle" aria-label="菜单" aria-controls="nav" aria-expanded="false"><i data-lucide="menu"></i></button>
         </div>
       </header>
-      <div class="scene" aria-hidden="true">
-        <img alt="" src="assets/starfall.webp" class="sky-layer night" fetchpriority="high">
-        <img alt="" data-src="assets/azure.webp" class="sky-layer day">
-        <img alt="" data-src="assets/amber.webp" class="sky-layer evening">
-        <div class="glints"></div>
-        <div class="meteor"></div>
-      </div>
       <div id="caption" aria-live="polite" aria-atomic="true"></div>
       <a id="cover" draggable="false" hidden></a>
       <div id="controls" hidden>
@@ -64,7 +74,10 @@
       <div id="albums"></div>
     </section>
     <section class="page" id="journal">
-      <div class="section-top"><h2>摄影手记<small>Journal</small></h2></div>
+      <div class="journal-intro">
+        <h2>摄影手记<small>Journal</small></h2>
+        <figure id="journal-image" aria-hidden="true"></figure>
+      </div>
       <div id="notes"></div>
     </section>
     <section class="page" id="about">

@@ -65,6 +65,10 @@ function select(i) {
   shot.onerror = () => shot.remove();
   cover.append(shot);
   if (shot.complete && shot.naturalWidth) shot.classList.add('ready');
+  const legend = node('span',null,'legend');
+  if (p.location) legend.append(icon('map-pin'),node('span',p.location));
+  legend.append(node('small',pad(p.images.length)+' 张'));
+  cover.append(legend);
   const panel = node('div',null,'label');
   const label = node('div',null,'description');
   const meta = node('div',null,'meta');
@@ -96,7 +100,10 @@ function showCollection(category) {
   const filtered = posts.filter(p => !category || p.category === category);
   $('#albums').replaceChildren(...filtered.map(p => {
     const card = link(p,'card'), fig = node('figure'), row = node('figcaption');
-    fig.append(focus(picture(p.images[0],true,true),p.images[0]));
+    const thumbnail = focus(picture(p.images[0],true,true),p.images[0]);
+    const index = node('span',pad(p.images.length),'frames');
+    index.prepend(icon('images'));
+    fig.append(thumbnail,index);
     row.append(node('strong',p.title), icon('arrow-up-right'));
     card.append(fig,row,node('small',[displayDate(p),p.category].filter(Boolean).join('　/　')));
     return card;
@@ -137,10 +144,31 @@ function render() {
   const notes = posts.filter(p=>p.body.trim()).sort((a,b)=>b.date.localeCompare(a.date));
   $('#journal').hidden = !notes.length;
   $('nav [href="#journal"]').hidden = !notes.length;
+  const preview = $('#journal-image');
+  const wide = matchMedia('(min-width: 901px)');
+  let lastPreview;
+  function showPreview(post) {
+    if (!wide.matches || !post || lastPreview === post) return;
+    lastPreview = post;
+    const photo = post.images.at(-1);
+    const img = picture(photo, !preview.childElementCount, true);
+    img.alt = '';
+    const show = () => {
+      if (lastPreview !== post) return;
+      preview.append(img);
+      while (preview.childElementCount>2) preview.firstChild.remove();
+    };
+    if (!preview.childElementCount) show();
+    else img.decode().then(show,()=>{ if (lastPreview===post) lastPreview=null; });
+  }
+  showPreview(notes[0]);
+  wide.addEventListener('change',()=>showPreview(notes[0]));
   for (const p of notes) {
     const row = link(p,'note');
     const text = node('div');
     text.append(node('h3',p.title),node('p',p.body.split('\n')[0]));
+    row.addEventListener('pointerenter',()=>showPreview(p));
+    row.addEventListener('focus',()=>showPreview(p));
     row.append(picture(p.images.at(-1),true,true),node('time',displayDate(p)),text,icon('arrow-up-right'));
     $('#notes').append(row);
   }
@@ -380,7 +408,11 @@ const timeButtons = [...document.querySelectorAll('#time button')];
 async function setTime(next) {
   home.dataset.request = next;
   const layer = $('.sky-layer.'+next);
-  if (!layer.src && layer.dataset.src) layer.src = layer.dataset.src;
+  if (!layer.src && layer.dataset.src) {
+    const source = layer.closest('picture')?.querySelector('source');
+    if(source) source.srcset = source.dataset.srcset;
+    layer.src = layer.dataset.src;
+  }
   try {
     await layer.decode();
   } catch {
@@ -394,26 +426,25 @@ async function setTime(next) {
   }
   if (home.dataset.request !== next) return;
   home.dataset.time = next;
+  document.body.dataset.sky = next;
+  document.querySelector('meta[name="theme-color"]').content = {night:'#080e32',day:'#115994',evening:'#442453'}[next];
+  document.dispatchEvent(new Event('skychange'));
   $('#time-notice').textContent = '';
+  const url = new URL(location.href);
+  if (url.searchParams.has('sky') && url.searchParams.get('sky')!==next) {
+    url.searchParams.set('sky',next);
+    history.replaceState(history.state,'',url);
+  }
   try { sessionStorage.setItem('haru-sky-v2',next) } catch { /* Continue without storage */ }
   for (const b of timeButtons) b.setAttribute('aria-pressed', b.dataset.time===next);
 }
 timeButtons.forEach(b=>b.onclick=()=>setTime(b.dataset.time));
-try {
+const requestedSky = new URLSearchParams(location.search).get('sky');
+if (['day','evening','night'].includes(requestedSky)) setTime(requestedSky);
+else try {
   const preferred = sessionStorage.getItem('haru-sky-v2');
   if (['evening','day'].includes(preferred)) setTime(preferred);
 } catch { /* Storage is optional */ }
-const random=(a,b)=>a+Math.random()*(b-a);
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  for (let i=0;i<42;i++) {
-    const point=node('i');
-    point.style.left=random(4,96)+'%';
-    point.style.top=(i<30 ? random(2,47) : random(76,99))+'%';
-    point.style.animationDelay=random(-6,0)+'s';
-    point.style.animationDuration=random(2.8,6)+'s';
-    $('.glints').append(point);
-  }
-}
 drawIcons();
 fetch('content.json').then(r=>{
   if (!r.ok) throw Error(r.status);

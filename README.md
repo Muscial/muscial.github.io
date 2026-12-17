@@ -4,7 +4,9 @@
 
 ## 首页与器材
 
-首页默认显示银河、双流星和湖岸夜景。可切换至晴昼、黄昏，选择会在当前标签页保留。点击底部照片切换组照，点击大图或「查看组照」打开相册。手机可在画面上左右滑动。
+[星夜](https://muscial.github.io/?sky=night)、[晴昼](https://muscial.github.io/?sky=day)和[黄昏](https://muscial.github.io/?sky=evening)共用一片贯穿首页、写真集和摄影手记的动态背景。首页默认星夜，选择会在当前标签页保留。移动鼠标或轻触水面可改变视角并激起涟漪。右上方可暂停场景，开启系统「减少动态效果」时默认静止。
+
+点击底部照片切换组照，点击大图或「查看组照」打开相册。手机可在画面上左右滑动。
 
 [机身](https://muscial.github.io/gear/#body)和[镜头](https://muscial.github.io/gear/#lens)可分别分享。器材相关内容位于 gear/index.html，机身和镜头插画位于 assets/r8.svg 和 assets/rf45.svg，星空与门景位于 assets/starfall.webp 和 assets/threshold.webp。页面内的参数来自佳能日本官网，插画用于示意。器材资料与样片的拍摄参数相互独立。
 
@@ -22,6 +24,6 @@
 
 移除照片只更新页面内容，已发布的文件和 Git 历史仍会保留。网站和仓库公开，请只上传取得公开授权的照片。
 
-改版前的海岸主题保存在 [backup/haru-coast](https://github.com/Muscial/muscial.github.io/tree/backup/haru-coast)。旧版网站保存在 [backup/before-studio-20261217](https://github.com/Muscial/muscial.github.io/tree/backup/before-studio-20261217)，提交为 cd38fff19f3a6a16c17b10d23b2f138ba4a712a5。需要恢复时从该分支取回站点文件，在默认分支创建一次恢复提交即可。
+上一个星空版本保存在 [backup/haru-starfall](https://github.com/Muscial/muscial.github.io/tree/backup/haru-starfall)。海岸主题保存在 [backup/haru-coast](https://github.com/Muscial/muscial.github.io/tree/backup/haru-coast)。旧版网站保存在 [backup/before-studio-20261217](https://github.com/Muscial/muscial.github.io/tree/backup/before-studio-20261217)，提交为 cd38fff19f3a6a16c17b10d23b2f138ba4a712a5。需要恢复时从该分支取回站点文件，在默认分支创建一次恢复提交即可。
 
 页面使用原生 HTML、CSS、JavaScript、Canvas 和 Web Audio，无构建步骤。用静态 HTTP 服务器打开根目录即可预览。图标来自 Lucide，中文标题和英文签名使用 Noto Serif SC 子集与 Mrs Saint Delafield，许可文件见 assets 目录。
