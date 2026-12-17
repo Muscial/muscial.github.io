@@ -1,0 +1,64 @@
+body{background:#edf7ff;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;color:#153461}
+body:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#f7fbffeb 5%,#f7fbff91 51%,transparent 77%),linear-gradient(180deg,#b2d8fa44 0%,#d1ebfa30 49%,#f3faffeb 66%,#f7fbff 76%),url(../assets/azure.webp) center top/cover}
+header{color:#153461;padding-top:env(safe-area-inset-top)}
+.return,.details,.switch,.switch a,.maker{display:inline-flex;align-items:center}
+.return,.details{gap:12px;min-height:44px;letter-spacing:.14em}
+.return svg,.details svg{width:18px;height:18px}
+main{width:min(82vw,1440px);margin:auto;padding:5vh 0 7vh}
+section{display:grid;grid-template-columns:42% 52%;column-gap:6%;grid-template-areas:"heading art" "switch art" "entries art";align-items:center}
+h1{grid-area:heading;font:clamp(23px,2.1vw,36px) var(--serif);margin:0 0 28px}
+h1 small{font:italic 18px var(--latin);letter-spacing:.03em;opacity:.73}
+.switch{grid-area:switch;gap:26px;margin-bottom:clamp(25px,6vh,74px);justify-self:start}
+.switch a{font-size:14px;letter-spacing:.16em;gap:8px;min-height:44px;border-bottom:2px solid transparent;color:#4b6a8c}
+.switch svg{width:19px;height:19px}
+.switch a[aria-current]{color:#0269bc;border-color:currentColor}
+.entries{grid-area:entries;align-self:start;min-width:0}
+article:not([hidden]){animation:appear .65s var(--ease)}
+.maker{gap:15px;letter-spacing:.24em;font-size:12px;color:#4276a2}
+.maker span{width:45px;height:1px;background:currentColor}
+h2{font:500 clamp(54px,6.45vw,124px)/1 Arial,sans-serif;letter-spacing:-.06em;margin:12px 0 14px;color:#10294d}
+article:last-child h2{font-size:clamp(28px,3.8vw,82px);letter-spacing:-.045em;line-height:1.68}
+h2 span{white-space:nowrap;font-size:.74em}
+article p{font:18px var(--serif);letter-spacing:.15em}
+dl{margin:clamp(24px,4vh,58px) 0 14px;width:min(94%,440px)}
+dl div{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #6b95b949}
+dt{font-size:13px;letter-spacing:.08em;color:#406184}
+dd{font-size:15px;margin-left:10px}
+.details{font-size:13px;color:#275489}
+.details:hover,.return:hover{color:#006cca}
+.art{grid-area:art;position:relative;align-self:stretch;display:grid;place-items:center}
+#model{display:grid;place-items:center;width:100%;isolation:isolate;position:relative}
+#model img{width:100%;height:auto;transform:rotate(-5deg);filter:drop-shadow(18px 20px 18px #13398520);animation:reveal .83s var(--ease)}
+#model img:last-child{width:77%;transform:rotate(0)}
+#model:after{content:"";position:absolute;bottom:-12%;height:13%;width:92%;background:radial-gradient(ellipse,#163a7140,transparent 69%);filter:blur(8px);z-index:-1}
+@keyframes reveal{from{transform:translate(15px,12px) scale(.96) rotate(3deg);opacity:0}}
+footer{width:90%;padding:24px 0 max(26px,env(safe-area-inset-bottom));color:#476185;display:flex;gap:30px}
+footer a:hover{color:#006cca}
+@media(max-width:850px){
+  main{width:88vw}
+  h1 small{font-size:15px}
+  .switch{margin-bottom:20px}
+  dl{width:100%}
+}
+@media(max-width:680px){
+  body:before{background:linear-gradient(180deg,#eef8ff9c,#f7fdff29 29%,#f9fcff 54%),url(../assets/azure.webp) 72% top/auto 65% no-repeat}
+  header{padding-right:5vw}
+  .return{font-size:12px;gap:7px;letter-spacing:.04em}
+  main{padding:12px 0}
+  section{grid-template-areas:"heading switch" "art art" "entries entries";grid-template-columns:1fr auto;column-gap:0}
+  h1{font-size:21px;margin:0}h1 small{display:none}
+  .switch{margin:0;gap:14px}
+  .switch a{font-size:13px;gap:6px;letter-spacing:.04em}
+  .switch svg{width:17px}
+  #model{width:min(74vw,44svh);margin:4.7vh 0 6vh}
+  h2{font-size:49px;line-height:1.1;margin:7px 0}
+  article:last-child h2{font-size:32px}
+  .maker{font-size:11px}
+  article p{font-size:15px}
+  dl{width:100%;margin:16px 0 6px}
+  dl div{padding:9px 0}
+  dd{font-size:14px}
+  footer{gap:16px;flex-wrap:wrap}
+  footer a{letter-spacing:.03em;gap:3px}
+}
+@media(max-width:360px){.brand span{font-size:17px}.brand svg{width:26px}.brand small{font-size:7px}.return{font-size:11px}footer{gap:8px}}

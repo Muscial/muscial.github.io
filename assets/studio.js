@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const pad = n => String(n).padStart(2,'0');
 const home = $('#home'), reader = $('#reader'), light = $('#lightbox');
-const caption = $('#caption'), frames = $('#frames'), prints = $('#prints');
+const caption = $('#caption'), prints = $('#prints');
 let posts = [], featured = [], current = 0, article, selectedPhoto = 0;
 const node = (tag,text,cls) => {
   const el = document.createElement(tag);
@@ -44,32 +44,40 @@ function select(i) {
   current = (i+featured.length) % featured.length;
   const p = featured[current];
   for (let k=0; k<featured.length; k++) {
-    const frame = frames.children[k];
-    const distance = (k-current+featured.length)%featured.length;
-    const pos = !distance ? 'main' : distance===1 ? 'right' : distance===featured.length-1 ? 'left' : 'away';
-    frame.dataset.position = pos;
-    frame.inert = pos==='away';
-    frame.setAttribute('aria-label',(distance?'切换到':'查看组照')+featured[k].title);
-    prints.children[k].setAttribute('aria-pressed',!distance);
+    prints.children[k].setAttribute('aria-pressed',k===current);
   }
   const panel = node('div',null,'label');
   const label = node('div',null,'description');
   const meta = node('div',null,'meta');
-  meta.append(node('span',p.category || '人像写真'),node('i'),node('time',displayDate(p)));
+  meta.append(node('span',pad(current+1)+' / '+pad(featured.length),'count'),node('i'),node('span',p.category || '人像写真'),node('time',displayDate(p)));
   const size = Array.from(p.title).length;
   const title = node('h1',p.title,size>7?'extra':size>4?'long':'');
   label.append(meta,title);
+  if (p.subtitle) {
+    const written = /^[A-Za-z .,\u0027-]{1,22}$/.test(p.subtitle);
+    label.append(node('p',p.subtitle,written?'signature':'translation'));
+  }
   const read = link(p,'open');
-  read.append(node('span','查看组照'),icon('arrow-up-right'));
+  read.append(node('span','查看组照'),icon('move-right'));
   panel.append(label,read);
   caption.replaceChildren(panel);
   drawIcons();
+}
+function focus(img,pic) {
+  if (pic.focus) {
+    const [x,y,mx,my] = pic.focus;
+    img.style.setProperty('--x',x+'%');
+    img.style.setProperty('--y',y+'%');
+    img.style.setProperty('--mx',mx+'%');
+    img.style.setProperty('--my',my+'%');
+  }
+  return img;
 }
 function showCollection(category) {
   const filtered = posts.filter(p => !category || p.category === category);
   $('#albums').replaceChildren(...filtered.map(p => {
     const card = link(p,'card'), fig = node('figure'), row = node('figcaption');
-    fig.append(picture(p.images[0],true,true));
+    fig.append(focus(picture(p.images[0],true,true),p.images[0]));
     row.append(node('strong',p.title), icon('arrow-up-right'));
     card.append(fig,row,node('small',[displayDate(p),p.category].filter(Boolean).join('　/　')));
     return card;
@@ -87,36 +95,15 @@ function render() {
   }
   featured.forEach((p,i) => {
     const pic = p.images[0];
-    const frame = node('button',null,'frame');
-    frame.onclick = () => {
-      if (current === i) enterStory(p.id);
-      else select(i);
-    };
-    if (pic.focus) {
-      const [x,y,mx,my] = pic.focus;
-      frame.style.setProperty('--x',x+'%');
-      frame.style.setProperty('--y',y+'%');
-      frame.style.setProperty('--mobile-x',mx+'%');
-      frame.style.setProperty('--mobile-y',my+'%');
-    } else {
-      frame.dataset.cover = pic.src.split('/').pop().split('.')[0];
-    }
-    const img = picture(pic,false,true);
-    img.fetchPriority = i ? 'low' : 'high';
-    const mat = node('span',null,'mat');
-    mat.append(img);
-    const caption = node('span',p.subtitle || p.title,'signature');
-    if (!/^[a-z .,'-]{1,23}$/i.test(caption.textContent)) caption.classList.add('sub');
-    frame.append(mat,caption);
-    frames.append(frame);
+    const img = focus(picture(pic,false,true),pic);
+    img.alt = '';
     const b = node('button',null,'print');
     b.setAttribute('aria-label','切换到' + p.title);
-    b.onclick = () => { if (i !== current) select(i); };
-    b.append(node('span'));
+    b.onclick = () => { if (i !== current) select(i); else enterStory(p.id); };
+    b.append(img);
     prints.append(b);
   });
   $('#prev').hidden = $('#next').hidden = prints.hidden = featured.length < 2;
-  frames.dataset.count = featured.length;
   $('#prev').onclick = () => select(current-1);
   $('#next').onclick = () => select(current+1);
   select(0);
@@ -301,10 +288,10 @@ function swipe(element,move) {
     }
   },true);
 }
-swipe($('.window'),dir=>select(current+dir));
+swipe(home,dir=>select(current+dir));
 swipe(light,dir=>zoom(selectedPhoto+dir));
 
-const navLinks = [...$('#nav').querySelectorAll('a')];
+const navLinks = [...$('#nav').querySelectorAll('a[href^="#"]')];
 function currentSection() {
   if ($('#nav').classList.contains('visible')) toggleMenu(false);
   const last = window.scrollY+innerHeight >= document.documentElement.scrollHeight-4;
@@ -369,7 +356,51 @@ sound.onclick = async () => {
   sound.setAttribute('aria-label',sound.title);
   $('#sound b').textContent = timer?'开':'关';
 };
-$('.awning').append(...Array.from({length:21},()=>node('span')));
+// The art is rendered in layers so changing the time of day never interrupts a portrait.
+const timeButtons = [...document.querySelectorAll('#time button')];
+async function setTime(next) {
+  home.dataset.request = next;
+  const layer = $('.sky-layer.'+next);
+  if (!layer.src && layer.dataset.src) layer.src = layer.dataset.src;
+  try {
+    await layer.decode();
+  } catch {
+    if (layer.dataset.src) layer.removeAttribute('src');
+    if (home.dataset.request===next) {
+      const error = $('#time-notice');
+      error.textContent = '场景未能加载，请重试。';
+      setTimeout(()=>{error.textContent=''},4000);
+    }
+    return;
+  }
+  if (home.dataset.request !== next) return;
+  home.dataset.time = next;
+  $('#time-notice').textContent = '';
+  try { sessionStorage.setItem('haru-scene',next) } catch { /* Continue without storage */ }
+  for (const b of timeButtons) b.setAttribute('aria-pressed', b.dataset.time===next);
+}
+timeButtons.forEach(b=>b.onclick=()=>setTime(b.dataset.time));
+try {
+  const preferred = sessionStorage.getItem('haru-scene');
+  if (['evening','night'].includes(preferred)) setTime(preferred);
+} catch { /* Storage is optional */ }
+const random=(a,b)=>a+Math.random()*(b-a);
+for (let i=0;i<22;i++) {
+  const point=node('i');
+  point.style.left=random(47,60)+'%';
+  point.style.top=random(70,89)+'%';
+  point.style.animationDelay=random(-5,0)+'s';
+  point.style.animationDuration=random(1.7,5.5)+'s';
+  $('.reflections').append(point);
+}
+for (let i=0;i<16;i++) {
+  const petal=node('i');
+  petal.style.top=random(1,82)+'%';
+  petal.style.animationDelay=random(-24,0)+'s';
+  petal.style.animationDuration=random(13,25)+'s';
+  petal.style.setProperty('--fall',random(8,28)+'vh');
+  $('.petals').append(petal);
+}
 drawIcons();
 fetch('content.json').then(r=>{
   if (!r.ok) throw Error(r.status);
