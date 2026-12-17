@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>晴日照相馆 · Haru Photo Studio</title>
   <meta name="description" content="晴日照相馆，人像写真与摄影手记。记录日常里的光、风和人。">
-  <meta name="theme-color" content="#117ad1">
+  <meta name="theme-color" content="#080e32">
   <meta property="og:title" content="晴日照相馆 · Haru Photo Studio">
   <meta property="og:description" content="人像写真与摄影手记">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="content.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/ming.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/azure.webp" as="image">
-  <link rel="stylesheet" href="assets/studio.css?v=sky1">
+  <link rel="preload" href="assets/starfall.webp" as="image">
+  <link rel="stylesheet" href="assets/studio.css?v=meteor2">
   <script defer src="assets/lucide.min.js"></script>
-  <script defer src="assets/studio.js?v=sky1"></script>
+  <script defer src="assets/studio.js?v=meteor2"></script>
 </head>
 <body>
   <main>
-    <section id="home" class="stage" aria-label="人像精选" aria-roledescription="轮播图">
+    <section id="home" class="stage" data-time="night" aria-label="人像精选" aria-roledescription="轮播图">
       <header>
         <a class="brand" href="#home" aria-label="晴日照相馆首页">
           <i data-lucide="aperture"></i>
@@ -34,28 +34,23 @@
         </div>
       </header>
       <div class="scene" aria-hidden="true">
-        <div class="sky">
-          <img alt="" src="assets/azure.webp" class="sky-layer day" fetchpriority="high">
-          <img alt="" data-src="assets/amber.webp" class="sky-layer evening">
-          <img alt="" data-src="assets/night.webp" class="sky-layer night">
-          <div class="streak"><span></span></div>
-          <div class="reflections"></div>
-        </div>
-        <img alt="" class="coast" src="assets/coast.webp">
-        <img alt="" class="traveler" src="assets/traveler.svg">
-        <img alt="" class="meadow" src="assets/meadow.webp">
-        <div class="petals"></div>
+        <img alt="" src="assets/starfall.webp" class="sky-layer night" fetchpriority="high">
+        <img alt="" data-src="assets/azure.webp" class="sky-layer day">
+        <img alt="" data-src="assets/amber.webp" class="sky-layer evening">
+        <div class="glints"></div>
+        <div class="meteor"></div>
       </div>
       <div id="caption" aria-live="polite" aria-atomic="true"></div>
-      <div id="controls">
+      <a id="cover" draggable="false" hidden></a>
+      <div id="controls" hidden>
         <button class="circle" id="prev" aria-label="上一组写真"><i data-lucide="arrow-left"></i></button>
         <div id="prints" role="group" aria-label="切换精选写真"></div>
         <button class="circle" id="next" aria-label="下一组写真"><i data-lucide="arrow-right"></i></button>
       </div>
       <div id="time" role="group" aria-label="切换场景光线">
-        <button data-time="day" aria-label="晴昼" title="晴昼" aria-pressed="true"><i data-lucide="sun"></i></button>
+        <button data-time="day" aria-label="晴昼" title="晴昼" aria-pressed="false"><i data-lucide="sun"></i></button>
         <button data-time="evening" aria-label="黄昏" title="黄昏" aria-pressed="false"><i data-lucide="sunset"></i></button>
-        <button data-time="night" aria-label="星夜" title="星夜" aria-pressed="false"><i data-lucide="moon-star"></i></button>
+        <button data-time="night" aria-label="星夜" title="星夜" aria-pressed="true"><i data-lucide="moon-star"></i></button>
       </div>
       <span id="time-notice" role="status"></span>
       <a class="scroll" href="#works" aria-label="下滑查看写真集"><span>SCROLL</span><i data-lucide="arrow-down"></i></a>

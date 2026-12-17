@@ -46,6 +46,25 @@ function select(i) {
   for (let k=0; k<featured.length; k++) {
     prints.children[k].setAttribute('aria-pressed',k===current);
   }
+  const cover = $('#cover');
+  const photo = p.images[0];
+  const shot = focus(picture(photo,false),photo);
+  shot.fetchPriority = 'high';
+  cover.href = '#p/' + p.id;
+  cover.setAttribute('aria-label','查看组照 · ' + p.title);
+  cover.hidden = false;
+  // Immediately show the cached thumbnail when a larger file is still loading.
+  const print = prints.children[current].firstElementChild;
+  cover.replaceChildren();
+  if (print.complete && print.naturalWidth && print.src !== shot.src) {
+    const underlay = print.cloneNode();
+    underlay.className = 'underlay';
+    cover.append(underlay);
+  }
+  shot.onload = () => shot.classList.add('ready');
+  shot.onerror = () => shot.remove();
+  cover.append(shot);
+  if (shot.complete && shot.naturalWidth) shot.classList.add('ready');
   const panel = node('div',null,'label');
   const label = node('div',null,'description');
   const meta = node('div',null,'meta');
@@ -103,7 +122,7 @@ function render() {
     b.append(img);
     prints.append(b);
   });
-  $('#prev').hidden = $('#next').hidden = prints.hidden = featured.length < 2;
+  $('#controls').hidden = featured.length < 2;
   $('#prev').onclick = () => select(current-1);
   $('#next').onclick = () => select(current+1);
   select(0);
@@ -267,7 +286,7 @@ function swipe(element,move) {
   let start, blockClick=false;
   element.addEventListener('pointerdown',e => {
     blockClick=false;
-    start=e.isPrimary && e.button===0 && !e.target.closest('button:not(.frame)') ? e : null;
+    start=e.isPrimary && e.button===0 && !e.target.closest('button, nav, header, .open, .scroll') ? e : null;
     if (start && e.pointerType==='mouse') e.target.setPointerCapture(e.pointerId);
   });
   element.addEventListener('pointercancel',()=>{start=null});
@@ -376,30 +395,24 @@ async function setTime(next) {
   if (home.dataset.request !== next) return;
   home.dataset.time = next;
   $('#time-notice').textContent = '';
-  try { sessionStorage.setItem('haru-scene',next) } catch { /* Continue without storage */ }
+  try { sessionStorage.setItem('haru-sky-v2',next) } catch { /* Continue without storage */ }
   for (const b of timeButtons) b.setAttribute('aria-pressed', b.dataset.time===next);
 }
 timeButtons.forEach(b=>b.onclick=()=>setTime(b.dataset.time));
 try {
-  const preferred = sessionStorage.getItem('haru-scene');
-  if (['evening','night'].includes(preferred)) setTime(preferred);
+  const preferred = sessionStorage.getItem('haru-sky-v2');
+  if (['evening','day'].includes(preferred)) setTime(preferred);
 } catch { /* Storage is optional */ }
 const random=(a,b)=>a+Math.random()*(b-a);
-for (let i=0;i<22;i++) {
-  const point=node('i');
-  point.style.left=random(47,60)+'%';
-  point.style.top=random(70,89)+'%';
-  point.style.animationDelay=random(-5,0)+'s';
-  point.style.animationDuration=random(1.7,5.5)+'s';
-  $('.reflections').append(point);
-}
-for (let i=0;i<16;i++) {
-  const petal=node('i');
-  petal.style.top=random(1,82)+'%';
-  petal.style.animationDelay=random(-24,0)+'s';
-  petal.style.animationDuration=random(13,25)+'s';
-  petal.style.setProperty('--fall',random(8,28)+'vh');
-  $('.petals').append(petal);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  for (let i=0;i<42;i++) {
+    const point=node('i');
+    point.style.left=random(4,96)+'%';
+    point.style.top=(i<30 ? random(2,47) : random(76,99))+'%';
+    point.style.animationDelay=random(-6,0)+'s';
+    point.style.animationDuration=random(2.8,6)+'s';
+    $('.glints').append(point);
+  }
 }
 drawIcons();
 fetch('content.json').then(r=>{
