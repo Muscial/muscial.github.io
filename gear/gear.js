@@ -8,7 +8,7 @@ function display() {
     if (i===view) item.setAttribute('aria-current','true');
     else item.removeAttribute('aria-current');
   });
-  document.title = (view ? 'RF45mm F1.2 STM' : 'EOS R8')+' · 摄影器材 · 晴日照相馆';
+  document.title = (view ? 'RF45mm F1.2 STM' : 'EOS R8')+' · 摄影器材 · 雪见樱的摄影小馆';
 }
 document.querySelector('.switch').addEventListener('keydown',e=>{
   if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;

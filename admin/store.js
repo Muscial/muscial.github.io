@@ -132,7 +132,7 @@ const Albums = (() => {
     notify('正在提交所有改动…');
     const snapshot = await github('/git/trees', 'POST', { base_tree: parent.tree.sha, tree });
     const commit = await github('/git/commits', 'POST', {
-      message: '更新晴日照相馆作品集', tree: snapshot.sha, parents: [head]
+      message: '更新雪见樱的摄影小馆作品集', tree: snapshot.sha, parents: [head]
     });
     // Only fast-forward the reviewed parent. A concurrent commit rejects the update.
     await github('/git/refs/heads/' + branch, 'PATCH', { sha: commit.sha, force: false });

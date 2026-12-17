@@ -1,4 +1,5 @@
 'use strict';
+const homepageTitle = document.title;
 const $ = selector => document.querySelector(selector);
 const pad = n => String(n).padStart(2,'0');
 const home = $('#home'), reader = $('#reader'), light = $('#lightbox');
@@ -116,7 +117,7 @@ function showCollection(category) {
 function render() {
   featured = posts.slice(0,5);
   if (!posts.length) {
-    caption.textContent = '晴日照相馆 · 暂无写真';
+    caption.textContent = '雪见樱的摄影小馆 · 暂无写真';
     return;
   }
   featured.forEach((p,i) => {
@@ -199,7 +200,7 @@ function route() {
     if (light.open) light.close();
     if (reader.open) reader.close();
     article = null;
-    document.title = '晴日照相馆 · Haru Photo Studio';
+    document.title = homepageTitle;
     return;
   }
   if (article !== p || !reader.open) renderArticle(p);
@@ -208,7 +209,7 @@ function route() {
 }
 function renderArticle(p) {
   article = p;
-  document.title = p.title+' · 晴日照相馆';
+  document.title = p.title+' · 雪见樱的摄影小馆';
   const story = $('#story');
   const title = node('h2',p.title);
   title.id = 'article-title';

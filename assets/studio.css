@@ -15,8 +15,8 @@ header{height:clamp(85px,12svh,150px);justify-content:space-between;padding:0 va
 .brand{gap:13px;flex-shrink:0}
 .brand svg{height:41px;width:41px;stroke-width:1.45;transition:transform .9s var(--ease)}
 .brand:hover svg{transform:rotate(85deg)}
-.brand span{font:22px/1.35 var(--serif);letter-spacing:.18em}
-.brand small{display:block;font:9px/1.4 Arial;letter-spacing:.23em;text-transform:uppercase;margin-top:3px}
+.brand span{font:22px/1.35 var(--serif);letter-spacing:.1em;white-space:nowrap}
+.brand small{display:block;font:12px/1.4 var(--serif);letter-spacing:.42em;margin-top:4px}
 nav{display:flex;gap:clamp(24px,3.3vw,82px);margin-left:auto;margin-right:4vw}
 nav a{font:15px/1.5 var(--serif);letter-spacing:.12em;padding:12px 1px;position:relative;white-space:nowrap}
 nav a:after{content:"";position:absolute;inset:auto 0 2px;height:1px;transform:scaleX(0);transition:transform .4s var(--ease);background:linear-gradient(90deg,transparent,white 35% 65%,transparent)}
@@ -203,7 +203,7 @@ dialog[open]{animation:slide .55s var(--ease)}
 #lightbox figure{position:relative}
 @media(max-width:1120px){
   .scroll{display:none}
-  .brand span{font-size:20px}.brand small{font-size:8px}.brand svg{width:33px}
+  .brand span{font-size:20px}.brand small{font-size:11px}.brand svg{width:33px}
   #sound span{display:none}nav{gap:24px;margin-right:2vw}nav a{font-size:14px}
   .page,footer{width:88%}
   #controls{gap:15px}
@@ -218,7 +218,8 @@ dialog[open]{animation:slide .55s var(--ease)}
 }
 @media(max-width:960px){.meta time{display:none}}
 @media(max-width:840px){
-  nav{margin-right:1vw;gap:18px}
+  nav{margin-right:1vw;gap:14px}
+  .brand span{font-size:18px}
   #expand{display:none}
 }
 @media(max-width:760px){
@@ -230,7 +231,7 @@ dialog[open]{animation:slide .55s var(--ease)}
   nav a{font-size:17px;width:100%;font-family:var(--serif)}
   nav a:after{width:33px}
   header{height:76px;padding-inline:var(--side) 3vw}
-  .brand{gap:9px}.brand span{font-size:19px}.brand small{font-size:8px}.brand svg{width:32px;height:32px}
+  .brand{gap:8px}.brand span{font-size:clamp(14px,4.65vw,19px)}.brand small{font-size:clamp(10px,2.8vw,11px);letter-spacing:.33em}.brand svg{width:32px;height:32px}
   h1{font-size:clamp(39px,11.3vw,74px);margin-top:14px}
   h1.long{font-size:9.2vw}h1.extra{font-size:6.5vw}
   .meta{gap:11px;font-size:11px}.meta time{font-size:11px}.meta .count{font-size:13px}.meta i{width:26px}
@@ -291,6 +292,9 @@ dialog[open]{animation:slide .55s var(--ease)}
   .scroll{display:none}
   #prints{gap:2vw}
   .print{width:clamp(32px,10.45vw,65px);aspect-ratio:.8}
+}
+@media(max-width:350px){
+  .brand{gap:6px}.brand svg{width:26px;height:26px}.brand span{letter-spacing:.06em}
 }
 @media(max-width:760px) and (max-height:680px){
   header{height:60px}

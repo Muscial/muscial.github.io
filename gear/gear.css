@@ -65,4 +65,4 @@ footer a:hover{color:#ffddae}
   footer{gap:16px;flex-wrap:wrap}
   footer a{letter-spacing:.03em;gap:3px}
 }
-@media(max-width:360px){.brand span{font-size:17px}.brand svg{width:26px}.brand small{font-size:7px}.return{font-size:11px}footer{gap:8px}}
+@media(max-width:360px){.brand svg{width:26px}.return{font-size:11px}footer{gap:8px}}
