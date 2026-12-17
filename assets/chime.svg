@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="255" viewBox="0 0 104 255">
+  <defs>
+    <radialGradient id="glass" cx=".49" cy=".45" r=".55">
+      <stop stop-color="#f8ffff" stop-opacity=".1"/><stop offset=".62" stop-color="#a8e7ed" stop-opacity=".19"/>
+      <stop offset=".81" stop-color="#387e9c" stop-opacity=".42"/><stop offset=".90" stop-color="#d8f8ff" stop-opacity=".91"/><stop offset="1" stop-color="#55797a" stop-opacity=".57"/>
+    </radialGradient>
+    <linearGradient id="tag"><stop stop-color="#f4e7ca"/><stop offset=".4" stop-color="#fffcef"/><stop offset="1" stop-color="#eddcb5"/></linearGradient>
+    <g id="bloom">
+      <path d="M0 0Q-16 -3 -9 -12Q-2 -18 1 -3Q4 -19 12 -11Q17 -4 3 0Q17 5 9 10Q2 14 0 3Q-7 18 -13 8Q-15 2 0 0" fill="#6a92c9"/>
+      <path d="M0 1L-7 -7 M9 -6L1 0L6 8M0 0L-8 7" stroke="#313e83" opacity=".8" fill="none" stroke-width="1.7"/><circle r="2" fill="#faf7e3"/>
+    </g>
+  </defs>
+  <path d="M52 0V43M49 32Q53 30 55 34L50 40L55 43" fill="none" stroke="#472911" stroke-width="1.7"/>
+  <path d="M51 36L53 125" stroke="#ab462b" stroke-width="1.8"/>
+  <ellipse cx="52" cy="75" rx="38" ry="38" fill="url(#glass)" stroke="#4d858e" stroke-width="1.1"/>
+  <ellipse cx="52" cy="107" rx="21" ry="5.8" fill="#dbece8" opacity=".75" stroke="#468493"/>
+  <path d="M28 52Q14 71 22 82Q24 62 37 49M43 46Q56 42 61 46L59 48L42 50Z M87 77Q85 91 73 97Q82 87 83 80" fill="white" opacity=".94"/>
+  <ellipse cx="49" cy="62" rx="5" ry="9" transform="rotate(39 49 62)" fill="white" opacity=".45"/>
+  <path d="M59 85Q70 66 84 70Q79 87 59 85M38 85Q33 74 25 72Q23 88 38 86" fill="#678649"/>
+  <use href="#bloom" transform="translate(43 90) rotate(25) scale(.8)"/>
+  <use href="#bloom" transform="translate(55 82) rotate(-5) scale(.68)"/>
+  <use href="#bloom" transform="translate(60 94) rotate(57) scale(.65)"/>
+  <path d="M53 109L54 149" stroke="#9e3f2a" stroke-width="1.6"/>
+  <ellipse cx="53" cy="114" rx="4" ry="8" fill="#a96c3a" stroke="#5a462c"/>
+  <path d="M51 109V119" stroke="#fddc98" stroke-width="1.5"/>
+  <path d="M39 144L69 144L69 246L39 246Z" fill="url(#tag)" stroke="#d7c7a6"/>
+  <circle cx="54" cy="150" r="2" fill="#633c2b"/>
+  <path d="M54 141L54 151" stroke="#a34129" stroke-width="1.4"/>
+  <path d="M39 224Q50 217 56 226 Q62 233 69 225V246H39" fill="#9bb9c0"/>
+  <path d="M39 235Q49 228 55 234T69 233V246H39" fill="#608b9e"/>
+  <g font-size="12" font-family="serif" text-anchor="middle" fill="#474337">
+    <text x="54" y="168">晴</text><text x="54" y="184">れ</text><text x="54" y="200">の</text><text x="54" y="216">日</text>
+  </g>
+</svg>

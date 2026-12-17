@@ -5,46 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>晴日照相馆 · Haru Photo Studio</title>
   <meta name="description" content="晴日照相馆，人像写真与摄影手记。记录日常里的光、风和人。">
-  <meta name="theme-color" content="#326c8b">
+  <meta name="theme-color" content="#faf6eb">
   <meta property="og:title" content="晴日照相馆 · Haru Photo Studio">
   <meta property="og:description" content="人像写真与摄影手记">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="content.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/ming.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/studio.css">
+  <link rel="stylesheet" href="assets/studio.css?v=window2">
   <script defer src="assets/lucide.min.js"></script>
-  <script defer src="assets/studio.js"></script>
+  <script defer src="assets/studio.js?v=window2"></script>
 </head>
 <body>
   <main>
-    <section id="home" class="stage" aria-label="精选人像" aria-roledescription="轮播图">
-      <div id="frames"></div>
-      <div class="shade"></div>
+    <section id="home" class="stage" aria-label="写真橱窗" aria-roledescription="轮播图">
       <header>
         <a class="brand" href="#home" aria-label="晴日照相馆首页">
-          <i data-lucide="aperture"></i>
+          <i data-lucide="store"></i>
           <span>晴日照相馆<small>Haru Photo Studio</small></span>
+          <em aria-hidden="true">写真</em>
         </a>
         <nav aria-label="主导航" id="nav">
-          <a href="#home" aria-current="page">首页</a><a href="#works">写真集</a><a href="#journal">摄影手记</a><a href="#about">关于</a>
+          <a href="#home" aria-current="page">橱窗</a><a href="#works">写真集</a><a href="#journal">摄影手记</a><a href="#about">关于晴日</a>
         </nav>
         <div class="tools">
-          <button id="sound" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐"><i data-lucide="audio-lines"></i><span>Sound <b>Off</b></span></button>
+          <button id="sound" aria-label="开启背景音乐" aria-pressed="false" title="开启背景音乐"><i data-lucide="audio-lines"></i><span>音乐 <b>关</b></span></button>
           <button id="expand" aria-label="全屏浏览" title="全屏浏览"><i data-lucide="maximize"></i></button>
           <button id="toggle" aria-label="菜单" aria-controls="nav" aria-expanded="false"><i data-lucide="menu"></i></button>
         </div>
       </header>
-      <div id="caption" aria-live="polite" aria-atomic="true"></div>
-      <div class="motto" lang="ja"><i data-lucide="sun"></i>日々の光を、写す。<span></span></div>
-      <div id="controls" hidden>
-        <div class="buttons">
-          <button class="circle" id="prev" aria-label="上一组写真"><i data-lucide="arrow-left"></i></button>
-          <button class="circle" id="next" aria-label="下一组写真"><i data-lucide="arrow-right"></i></button>
-          <div class="counter"><span id="number"></span><span id="meter"></span><span id="total"></span></div>
+      <div class="window">
+        <div class="awning" aria-hidden="true"></div>
+        <div class="display">
+          <img alt="" class="ivy" src="assets/ivy.webp">
+          <img alt="" class="chime" src="assets/chime.svg">
+          <div id="frames"></div>
+          <img alt="" class="flowers" src="assets/flowers.webp">
+          <a class="camera" href="#about" title="查看常用器材" aria-label="查看常用器材"><img alt="" src="assets/camera.svg"></a>
         </div>
+        <div class="shelf"></div>
+      </div>
+      <div id="controls">
+        <button class="circle" id="prev" aria-label="上一组写真"><i data-lucide="arrow-left"></i></button>
+        <div id="caption" aria-live="polite" aria-atomic="true"></div>
+        <button class="circle" id="next" aria-label="下一组写真"><i data-lucide="arrow-right"></i></button>
         <div id="prints" role="group" aria-label="切换精选写真"></div>
       </div>
-      <a class="scroll" href="#works" aria-label="下滑查看写真集">Scroll<i data-lucide="arrow-down"></i></a>
       <noscript>请开启 JavaScript 浏览写真集。</noscript>
     </section>
     <section class="page" id="works">
@@ -62,7 +67,11 @@
       <div>
         <h2>关于晴日<small>About Haru</small></h2>
         <p>晴日是一间以自然光为主的人像照相馆。<br>喜欢散步时的闲谈，路边的花，还有风吹乱头发的那几秒。</p>
-        <p>这里收藏单人写真、双人合照，还有按下快门前后的小事。</p>
+        <div class="gear">
+          <h3>常用器材</h3>
+          <div><i data-lucide="camera"></i><span>佳能 EOS R8</span></div>
+          <div><i data-lucide="aperture"></i><span>RF45mm F1.2</span></div>
+        </div>
         <a class="text-link" href="https://github.com/Muscial" target="_blank" rel="noopener"><i data-lucide="github"></i> Muscial <i data-lucide="arrow-up-right"></i></a>
       </div>
       <figure id="about-image"></figure>

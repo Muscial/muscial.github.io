@@ -113,11 +113,9 @@ input[type=range] { display: block; padding: 0; margin: 6px 0 0; cursor: pointer
 }
 #framing { width: min(880px,95vw) }
 .samples { display:grid;grid-template-columns:minmax(0,3fr) minmax(150px,1fr);gap:3vw;margin:12px 0 30px }
-.sample { position:relative;aspect-ratio:16/9;overflow:hidden;background:#e8ebea;margin:14px 0 }
-.sample.portrait { aspect-ratio:9/19;max-height:320px;margin-inline:auto }
+.sample { position:relative;aspect-ratio:1.62;overflow:hidden;background:#e8ebea;margin:14px 0 }
+.sample.portrait { aspect-ratio:.74;max-height:320px;margin-inline:auto }
 .sample img { width:100%;height:100%;position:absolute;object-fit:cover }
-.sample span { position:absolute;left:8%;top:39%;color:white;font:clamp(18px,2vw,32px) serif;text-shadow:0 1px 8px #26403980;max-width:65%;overflow-wrap:anywhere }
-.portrait span { top:62%;font-size:18px }
 .samples label { display:flex;align-items:center;gap:10px;margin-top:16px;white-space:nowrap }
 .samples input { width:100%;min-width:0;padding:0;accent-color:var(--teal) }
 @media(max-width:600px){
@@ -130,6 +128,24 @@ input[type=range] { display: block; padding: 0; margin: 6px 0 0; cursor: pointer
   header button { flex: auto; padding-inline: 7px }
   #status { position: absolute; top: 19px; right: 4vw; margin: 0; font-size: 11px }
   .brand { font-size: 17px; gap: 6px }
+  input:not([type=range]), textarea, select, .photo input {font-size:16px}
+  button, button[aria-label] {min-height:44px;min-width:44px;touch-action:manipulation}
+  .samples { margin-bottom: 12px }
+  #framing { padding:14px }
+  .samples h3 { margin:5px 0 }
+  .samples label { margin-top: 6px }
+  .sample { margin-block: 6px }
+  .samples input, .panel input[type=range] { height:32px }
+  .samples {gap:12px}
+  .sample.portrait {max-height:24svh}
+  #framing .row:last-child {position:sticky;bottom:-14px;background:white;padding:8px 0;z-index:2}
+  .kicker {letter-spacing:.04em}
+  @media(max-width:365px) {
+    .brand {font-size:15px}
+    #status {max-width:39vw;text-align:right}
+    section>.row:first-child {flex-wrap:wrap}
+    header button {font-size:12px;padding-inline:5px}
+  }
   .brand svg:first-child { width: 23px; height: 23px }
   section { padding: 18px 14px 30px }
   .metadata { grid-template-columns: repeat(2, minmax(0,1fr)) }

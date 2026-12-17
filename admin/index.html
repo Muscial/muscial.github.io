@@ -8,10 +8,10 @@
   <meta name="referrer" content="no-referrer">
   <title>作品编辑 · 晴日照相馆</title>
   <link rel="icon" href="../favicon.svg">
-  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="editor.css?v=window2">
   <script defer src="../assets/lucide.min.js"></script>
   <script defer src="store.js"></script>
-  <script defer src="editor.js"></script>
+  <script defer src="editor.js?v=window2"></script>
 </head>
 <body>
   <header>
@@ -95,16 +95,16 @@
   </dialog>
   <dialog id="framing" aria-label="封面取景">
     <div class="row"><h2>封面取景</h2><button class="quiet" data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
-    <p class="guide">拖动滑块预览常见屏幕比例。只调整首页显示的位置，保留组照原图。</p>
+    <p class="guide">拖动滑块预览橱窗中央相框。不同屏幕的裁边略有变化，组照中保留完整照片。</p>
     <div class="samples">
       <div>
-        <h3>电脑 · 16 ∶ 9</h3>
+        <h3>电脑 · 横相框</h3>
         <div class="sample"><img alt=""><span></span></div>
         <label>左右位置<input type="range" min="0" max="100" value="50"></label>
         <label>上下位置<input type="range" min="0" max="100" value="45"></label>
       </div>
       <div>
-        <h3>手机 · 9 ∶ 19</h3>
+        <h3>手机 · 竖相框</h3>
         <div class="sample portrait"><img alt=""><span></span></div>
         <label>左右位置<input type="range" min="0" max="100" value="50"></label>
         <label>上下位置<input type="range" min="0" max="100" value="45"></label>

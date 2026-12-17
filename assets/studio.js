@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const pad = n => String(n).padStart(2,'0');
 const home = $('#home'), reader = $('#reader'), light = $('#lightbox');
-const number = $('#number'), caption = $('#caption'), frames = $('#frames'), prints = $('#prints');
+const caption = $('#caption'), frames = $('#frames'), prints = $('#prints');
 let posts = [], featured = [], current = 0, article, selectedPhoto = 0;
 const node = (tag,text,cls) => {
   const el = document.createElement(tag);
@@ -18,12 +18,17 @@ function icon(name) {
 function drawIcons() {
   window.lucide?.createIcons({attrs:{'aria-hidden':'true'}});
 }
-function picture(pic,lazy = true) {
+// Use smaller prints for the original sample photos only. Uploaded photos keep their own URLs.
+const printsPattern = /^photos\/(?:summer-[13]|cherry-[13]|tide-[13]|window-[12]|sunflowers-[14]|shore-[12])\.webp$/;
+function picture(pic,lazy = true,preview = false) {
   const img = node('img');
   if (lazy) img.loading = 'lazy';
   img.alt = pic.alt;
   img.draggable = false;
-  img.src = pic.src;
+  if (preview && printsPattern.test(pic.src)) {
+    img.onerror = () => { img.onerror = null; img.src = pic.src; };
+    img.src = pic.src.replace('photos/', 'assets/prints/');
+  } else img.src = pic.src;
   return img;
 }
 function link(post,cls) {
@@ -35,39 +40,36 @@ function displayDate(post) {
   return post.date.replaceAll('-', '.');
 }
 function select(i) {
+  if (!featured.length) return;
   current = (i+featured.length) % featured.length;
   const p = featured[current];
-  if (!p) return;
-  for (let k = 0; k < featured.length; k++) {
-    const on = k === current;
+  for (let k=0; k<featured.length; k++) {
     const frame = frames.children[k];
-    frame.classList.toggle('active', on);
-    frame.setAttribute('aria-hidden', !on);
-    prints.children[k].setAttribute('aria-pressed', on);
+    const distance = (k-current+featured.length)%featured.length;
+    const pos = !distance ? 'main' : distance===1 ? 'right' : distance===featured.length-1 ? 'left' : 'away';
+    frame.dataset.position = pos;
+    frame.inert = pos==='away';
+    frame.setAttribute('aria-label',(distance?'切换到':'查看组照')+featured[k].title);
+    prints.children[k].setAttribute('aria-pressed',!distance);
   }
-  home.toggleAttribute('data-darken',p.images[0].src !== 'photos/summer-1.webp');
-  const panel = node('div'), meta = node('div',null,'meta');
+  const panel = node('div',null,'label');
+  const label = node('div',null,'description');
+  const meta = node('div',null,'meta');
   meta.append(node('span',p.category || '人像写真'),node('i'),node('time',displayDate(p)));
   const size = Array.from(p.title).length;
   const title = node('h1',p.title,size>7?'extra':size>4?'long':'');
-  panel.append(meta,title);
-  if (p.subtitle) {
-    const written = /^[a-z .,'-]{1,22}$/i.test(p.subtitle);
-    panel.append(node('p',p.subtitle,'signature'+(written?'':' sub')));
-  }
+  label.append(meta,title);
   const read = link(p,'open');
-  read.append(node('span','查看组照'),icon('move-right'));
-  panel.append(read);
+  read.append(node('span','查看组照'),icon('arrow-up-right'));
+  panel.append(label,read);
   caption.replaceChildren(panel);
-  number.textContent = pad(current + 1);
-  $('#meter').style.setProperty('--progress',(current+1)/featured.length);
   drawIcons();
 }
 function showCollection(category) {
   const filtered = posts.filter(p => !category || p.category === category);
   $('#albums').replaceChildren(...filtered.map(p => {
     const card = link(p,'card'), fig = node('figure'), row = node('figcaption');
-    fig.append(picture(p.images[0]));
+    fig.append(picture(p.images[0],true,true));
     row.append(node('strong',p.title), icon('arrow-up-right'));
     card.append(fig,row,node('small',[displayDate(p),p.category].filter(Boolean).join('　/　')));
     return card;
@@ -85,7 +87,11 @@ function render() {
   }
   featured.forEach((p,i) => {
     const pic = p.images[0];
-    const frame = node('div',null,'frame');
+    const frame = node('button',null,'frame');
+    frame.onclick = () => {
+      if (current === i) enterStory(p.id);
+      else select(i);
+    };
     if (pic.focus) {
       const [x,y,mx,my] = pic.focus;
       frame.style.setProperty('--x',x+'%');
@@ -95,18 +101,22 @@ function render() {
     } else {
       frame.dataset.cover = pic.src.split('/').pop().split('.')[0];
     }
-    const img = picture(pic,false);
+    const img = picture(pic,false,true);
     img.fetchPriority = i ? 'low' : 'high';
-    frame.append(img);
+    const mat = node('span',null,'mat');
+    mat.append(img);
+    const caption = node('span',p.subtitle || p.title,'signature');
+    if (!/^[a-z .,'-]{1,23}$/i.test(caption.textContent)) caption.classList.add('sub');
+    frame.append(mat,caption);
     frames.append(frame);
     const b = node('button',null,'print');
     b.setAttribute('aria-label','切换到' + p.title);
     b.onclick = () => { if (i !== current) select(i); };
-    b.append(picture(pic,false));
+    b.append(node('span'));
     prints.append(b);
   });
-  $('#controls').hidden = featured.length < 2;
-  $('#total').textContent = pad(featured.length);
+  $('#prev').hidden = $('#next').hidden = prints.hidden = featured.length < 2;
+  frames.dataset.count = featured.length;
   $('#prev').onclick = () => select(current-1);
   $('#next').onclick = () => select(current+1);
   select(0);
@@ -125,10 +135,10 @@ function render() {
     const row = link(p,'note');
     const text = node('div');
     text.append(node('h3',p.title),node('p',p.body.split('\n')[0]));
-    row.append(picture(p.images.at(-1)),node('time',displayDate(p)),text,icon('arrow-up-right'));
+    row.append(picture(p.images.at(-1),true,true),node('time',displayDate(p)),text,icon('arrow-up-right'));
     $('#notes').append(row);
   }
-  $('#about-image').append(picture(posts[0].images.at(-1)));
+  $('#about-image').append(picture(posts[0].images.at(-1),true,posts[0].images.at(-1).src==='photos/summer-3.webp'));
   $('#year').textContent = new Date().getFullYear();
   drawIcons();
   route();
@@ -136,15 +146,33 @@ function render() {
   if (target) $(target).scrollIntoView({behavior:'instant'});
 }
 
+// One browser entry per layer. Paging within a layer replaces that entry.
+function enterStory(id) {
+  if (reader.open) history.replaceState(history.state,'','#p/'+id);
+  else history.pushState({layer:'story'},'','#p/'+id);
+  route();
+}
+document.addEventListener('click', e => {
+  const item = e.target.closest('a[href^="#p/"]');
+  if (!item || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  e.preventDefault();
+  enterStory(item.hash.slice(3));
+});
 function route() {
-  const id = location.hash.split('#p/')[1];
+  const [id,index] = location.hash.startsWith('#p/') ? location.hash.slice(3).split('/') : [];
   const p = posts.find(post => post.id === id);
-  if (light.open) light.close();
   if (!p) {
+    if (light.open) light.close();
     if (reader.open) reader.close();
+    article = null;
     document.title = '晴日照相馆 · Haru Photo Studio';
     return;
   }
+  if (article !== p || !reader.open) renderArticle(p);
+  if (index && /^[0-9]+$/.test(index) && p.images[index-1]) showPhoto(index-1);
+  else if (light.open) light.close();
+}
+function renderArticle(p) {
   article = p;
   document.title = p.title+' · 晴日照相馆';
   const story = $('#story');
@@ -153,6 +181,10 @@ function route() {
   const meta = node('div',null,'story-meta');
   meta.textContent = [displayDate(p),p.location,p.category].filter(Boolean).join('　/　');
   story.replaceChildren(title,meta);
+  if (p.subtitle) {
+    const sub = node('div',p.subtitle,'byline');
+    title.after(sub);
+  }
   const body = p.body.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean);
   p.images.forEach((pic,i) => {
     const b = node('button',null,'plate');
@@ -180,22 +212,36 @@ function route() {
   reader.scrollTop = 0;
   drawIcons();
 }
-function closeArticle() {
-  history.replaceState(null,'',location.pathname+location.search);
+function leaveLayer(layer) {
+  if (history.state?.layer===layer) {
+    history.back();
+    return;
+  }
+  const url = layer==='photo' ? '#p/'+article.id : location.pathname+location.search;
+  history.replaceState(null,'',url);
   route();
 }
-window.addEventListener('hashchange',route);
-reader.oncancel = e => {e.preventDefault();closeArticle()};
-$('#reader .close').onclick = closeArticle;
+window.addEventListener('popstate',route);
+reader.oncancel = e => {e.preventDefault();leaveLayer('story')};
+$('#reader .close').onclick = () => leaveLayer('story');
 function zoom(i) {
+  const n = article.images.length;
+  const index = (i+n)%n;
+  const path = '#p/'+article.id+'/'+(index+1);
+  if (light.open) history.replaceState(history.state,'',path);
+  else history.pushState({layer:'photo'},'',path);
+  showPhoto(index);
+}
+function showPhoto(index) {
   const photos = article.images;
-  selectedPhoto = (i + photos.length) % photos.length;
+  selectedPhoto = index;
   $('#lightbox figure').replaceChildren(picture(photos[selectedPhoto],false));
   $('#light-index').textContent = pad(selectedPhoto+1)+' / '+pad(photos.length);
   $('.light-prev').hidden = $('.light-next').hidden = photos.length < 2;
   if (!light.open) light.showModal();
 }
-$('#lightbox .close').onclick = () => light.close();
+light.oncancel = e => {e.preventDefault();leaveLayer('photo')};
+$('#lightbox .close').onclick = () => leaveLayer('photo');
 $('.light-prev').onclick = () => zoom(selectedPhoto-1);
 $('.light-next').onclick = () => zoom(selectedPhoto+1);
 function toggleMenu(open) {
@@ -204,7 +250,22 @@ function toggleMenu(open) {
   $('#toggle').replaceChildren(icon(open?'x':'menu'));
   drawIcons();
 }
-$('#toggle').onclick = () => toggleMenu(!$('#nav').classList.contains('visible'));
+const toggle = $('#toggle');
+const flipMenu = () => toggleMenu(!$('#nav').classList.contains('visible'));
+let menuTouch;
+toggle.addEventListener('touchstart', e => {
+  menuTouch = e.touches.length===1 ? e.touches[0] : null;
+},{passive:true});
+// Some mobile browsers discard the synthesized click just after a quick swipe.
+toggle.addEventListener('touchend', e => {
+  const end = e.changedTouches[0];
+  if (!menuTouch || !e.cancelable || e.touches.length ||
+      Math.hypot(end.clientX-menuTouch.clientX,end.clientY-menuTouch.clientY)>12) return;
+  e.preventDefault();
+  menuTouch = null;
+  flipMenu();
+},{passive:false});
+toggle.onclick = flipMenu;
 document.addEventListener('click',e => {
   if ($('#nav').classList.contains('visible') && !e.composedPath().includes($('#toggle'))) toggleMenu(false);
 });
@@ -216,39 +277,48 @@ document.addEventListener('keydown',e => {
   else if (!reader.open && home.getBoundingClientRect().bottom > innerHeight*.4) select(current+dir);
 });
 function swipe(element,move) {
-  let start;
+  let start, blockClick=false;
   element.addEventListener('pointerdown',e => {
-    start = !e.target.closest('button,a') && e.isPrimary ? e : null;
+    blockClick=false;
+    start=e.isPrimary && e.button===0 && !e.target.closest('button:not(.frame)') ? e : null;
+    if (start && e.pointerType==='mouse') e.target.setPointerCapture(e.pointerId);
   });
   element.addEventListener('pointercancel',()=>{start=null});
   element.addEventListener('pointerup',e=>{
-    if(!start || e.pointerId !== start.pointerId) return;
-    const dx = e.clientX-start.clientX, dy = e.clientY-start.clientY;
-    if (Math.abs(dx)>44 && Math.abs(dx)>1.3*Math.abs(dy)) move(dx<0 ? 1:-1);
-    start = null;
+    if(!start || e.pointerId!==start.pointerId) return;
+    const dx=e.clientX-start.clientX, dy=e.clientY-start.clientY;
+    if (Math.abs(dx)>38 && Math.abs(dx)>1.3*Math.abs(dy)) {
+      blockClick=true;
+      move(dx<0 ? 1 : -1);
+    }
+    start=null;
   });
+  element.addEventListener('click',e=>{
+    if(blockClick && e.detail) {
+      e.stopPropagation();
+      e.preventDefault();
+      blockClick=false;
+    }
+  },true);
 }
-swipe(home,dir=>select(current+dir));
+swipe($('.window'),dir=>select(current+dir));
 swipe(light,dir=>zoom(selectedPhoto+dir));
 
-// Damped movement follows the pointer and stops when the photo settles.
-if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) {
-  let x=0,y=0,vx=0,vy=0,tx=0,ty=0,raf;
-  function move() {
-    vx = (vx+(tx-x)*.054)*.78;
-    vy = (vy+(ty-y)*.054)*.78;
-    x+=vx;y+=vy;
-    frames.style.setProperty('--mx',x+'px');
-    frames.style.setProperty('--my',y+'px');
-    raf = (Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(vx)+Math.abs(vy)>.04) ? requestAnimationFrame(move) : null;
+const navLinks = [...$('#nav').querySelectorAll('a')];
+function currentSection() {
+  if ($('#nav').classList.contains('visible')) toggleMenu(false);
+  const last = window.scrollY+innerHeight >= document.documentElement.scrollHeight-4;
+  const active = last ? navLinks.at(-1) : navLinks.filter(a=>!a.hidden && $(a.hash).getBoundingClientRect().top<=innerHeight*.32).at(-1);
+  for (const link of navLinks) {
+    if (link === active) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
   }
-  home.addEventListener('pointermove',e => {
-    tx=(.5-e.clientX/innerWidth)*14;
-    ty=(.5-e.clientY/innerHeight)*9;
-    if(!raf) move();
-  });
-  home.addEventListener('pointerleave',()=>{tx=ty=0;if(!raf)move()});
 }
+window.addEventListener('scroll',currentSection,{passive:true});
+window.addEventListener('resize',currentSection);
+$('#nav').addEventListener('focusout',e=>{
+  if (e.relatedTarget && !$('#nav').contains(e.relatedTarget) && e.relatedTarget !== $('#toggle')) toggleMenu(false);
+});
 
 const expand = $('#expand');
 expand.hidden = !document.fullscreenEnabled;
@@ -297,8 +367,9 @@ sound.onclick = async () => {
   sound.setAttribute('aria-pressed',!!timer);
   sound.title = timer?'关闭背景音乐':'开启背景音乐';
   sound.setAttribute('aria-label',sound.title);
-  $('#sound b').textContent = timer?'On':'Off';
+  $('#sound b').textContent = timer?'开':'关';
 };
+$('.awning').append(...Array.from({length:21},()=>node('span')));
 drawIcons();
 fetch('content.json').then(r=>{
   if (!r.ok) throw Error(r.status);

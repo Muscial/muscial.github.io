@@ -176,7 +176,7 @@
     });
     thumbs.forEach(img => {
       img.src = url(photo.src);
-      img.nextElementSibling.textContent = current().title || '作品标题';
+      img.nextElementSibling.hidden = true;
     });
     $('keep-focus').onclick = () => {
       photo.focus = positions.map(s=>Number(s.value));
