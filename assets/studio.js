@@ -418,41 +418,54 @@ document.addEventListener('fullscreenchange',()=>{
   drawIcons();
 });
 
-// Sparse, original bell notes. No audio runs until the listener opts in.
-let audio, timer, beat=0;
+// The official embed owns playback and pause. Unmounting it stops the previous track.
 const sound = $('#sound');
-function chime() {
-  const notes = [62,69,73,76,74,69,64,66,59,66,69,73,76,69,64,61];
-  const n = notes[beat++ % notes.length];
-  const t=audio.currentTime;
-  for(const harmonic of [1,2,3]) {
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.frequency.value = 440 * 2**((n-69)/12) * harmonic;
-    gain.gain.setValueAtTime(0,t);
-    gain.gain.linearRampToValueAtTime(.052/harmonic**2,t+.085);
-    gain.gain.exponentialRampToValueAtTime(.00005,t+4.6/harmonic);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(t);
-    osc.stop(t+5);
+const musicPanel = $('#music-panel'), musicPlayer = $('#music-player');
+const fold = $('#music-fold');
+const tracks = [...document.querySelectorAll('#music-tracks button')];
+let selectedTrack = tracks[0];
+function loadTrack(button) {
+  if (button === selectedTrack && musicPlayer.firstChild) return;
+  selectedTrack = button;
+  const {track, album, netease} = button.dataset;
+  for (const item of tracks) item.setAttribute('aria-pressed',item === button);
+  $('#music-title').textContent = track;
+  $('#music-fold span').textContent = track;
+  $('#music-link').href = 'https://music.163.com/song?id=' + netease;
+  const frame = node('iframe');
+  frame.title = 'Apple Music · RADWIMPS · ' + track;
+  frame.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
+  frame.src = 'https://embed.music.apple.com/cn/album/' + album;
+  musicPlayer.replaceChildren(frame);
+}
+function foldMusic(compact) {
+  musicPanel.classList.toggle('compact',compact);
+  fold.setAttribute('aria-expanded',!compact);
+  fold.title = compact ? '展开播放器' : '收起播放器';
+  fold.setAttribute('aria-label',compact ? fold.title + ' · ' + selectedTrack.dataset.track : fold.title);
+}
+fold.onclick = () => foldMusic(!musicPanel.classList.contains('compact'));
+function toggleMusic(open) {
+  foldMusic(false);
+  musicPanel.hidden = !open;
+  sound.setAttribute('aria-expanded',open);
+  sound.title = open ? '停止并关闭背景音乐' : '打开背景音乐';
+  sound.setAttribute('aria-label',sound.title);
+  if (open) {
+    loadTrack(selectedTrack);
+    selectedTrack.focus({preventScroll:true});
+  } else {
+    musicPlayer.replaceChildren();
+    sound.focus({preventScroll:true});
   }
 }
-sound.hidden = !window.AudioContext;
-sound.onclick = async () => {
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
-    await audio.suspend();
-  } else {
-    audio ||= new AudioContext();
-    await audio.resume();
-    chime();
-    timer = setInterval(chime,1200);
-  }
-  sound.setAttribute('aria-pressed',!!timer);
-  sound.title = timer?'关闭背景音乐':'开启背景音乐';
-  sound.setAttribute('aria-label',sound.title);
-  $('#sound b').textContent = timer?'开':'关';
-};
+sound.onclick = () => toggleMusic(musicPanel.hidden);
+$('#music-close').onclick = () => toggleMusic(false);
+for (const track of tracks) track.onclick = () => loadTrack(track);
+musicPanel.addEventListener('keydown',e=>{
+  if (e.key==='Escape') toggleMusic(false);
+  if (e.key==='ArrowLeft' || e.key==='ArrowRight') e.stopPropagation();
+});
 // The art is rendered in layers so changing the time of day never interrupts a portrait.
 const timeButtons = [...document.querySelectorAll('#time button')];
 async function setTime(next) {

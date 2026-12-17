@@ -8,7 +8,11 @@
 
 点击底部照片切换组照，点击大图或「查看组照」打开相册。手机可在画面上左右滑动。
 
-[机身](https://muscial.github.io/gear/#body)和[镜头](https://muscial.github.io/gear/#lens)可分别分享。器材相关内容位于 gear/index.html，机身和镜头插画位于 assets/r8.svg 和 assets/rf45.svg，星空与门景位于 assets/starfall.webp 和 assets/threshold.webp。页面内的参数来自佳能日本官网，插画用于示意。器材资料与样片的拍摄参数相互独立。
+点首页右上角的「音乐」选择电影，再点播放。默认是《你的名字。》的《三葉のテーマ》，还可切换到《天气之子》的《Grand Escape》和《铃芽之旅》的《すずめ feat. 十明》。收起播放器可边听边看照片，关闭面板会停止播放。本站按需加载 Apple Music 官方播放器，未登录时实测每首可试听约 30 秒。曲目可用性与播放时长由平台决定，面板也提供网易云音乐单曲链接。
+
+[机身](https://muscial.github.io/gear/#body)和[镜头](https://muscial.github.io/gear/#lens)可分别分享。拖动或按方向键旋转器材，在机身页可以装卸镜头。EOS R8 和 RF45mm F1.2 STM 的三维模型参考佳能官网产品图绘制，用于外观示意。规格来自佳能日本官网，器材资料与样片的拍摄参数相互独立。
+
+器材页代码和 Three.js 许可位于 gear 目录，银河背景为 assets/milkyway.webp。浏览器不支持 WebGL 2 时，机身、套机和镜头依次使用 assets/r8-orbit.webp、assets/r8-kit.webp 和 assets/lens-orbit.webp 展示。
 
 ## 首次换图
 
@@ -24,6 +28,6 @@
 
 移除照片只更新页面内容，已发布的文件和 Git 历史仍会保留。网站和仓库公开，请只上传取得公开授权的照片。
 
-字体改版前的站点保存在 [backup/yukimi-sakura](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-sakura)。上一个星空版本保存在 [backup/haru-starfall](https://github.com/Muscial/muscial.github.io/tree/backup/haru-starfall)。海岸主题保存在 [backup/haru-coast](https://github.com/Muscial/muscial.github.io/tree/backup/haru-coast)。旧版网站保存在 [backup/before-studio-20261217](https://github.com/Muscial/muscial.github.io/tree/backup/before-studio-20261217)，提交为 cd38fff19f3a6a16c17b10d23b2f138ba4a712a5。需要恢复时从该分支取回站点文件，在默认分支创建一次恢复提交即可。
+器材和音乐更新前的站点保存在 [backup/yukimi-type](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-type)。字体改版前的站点保存在 [backup/yukimi-sakura](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-sakura)。上一个星空版本保存在 [backup/haru-starfall](https://github.com/Muscial/muscial.github.io/tree/backup/haru-starfall)。海岸主题保存在 [backup/haru-coast](https://github.com/Muscial/muscial.github.io/tree/backup/haru-coast)。旧版网站保存在 [backup/before-studio-20261217](https://github.com/Muscial/muscial.github.io/tree/backup/before-studio-20261217)，提交为 cd38fff19f3a6a16c17b10d23b2f138ba4a712a5。需要恢复时从该分支取回站点文件，在默认分支创建一次恢复提交即可。
 
-页面使用原生 HTML、CSS、JavaScript、Canvas 和 Web Audio，无构建步骤。用静态 HTTP 服务器打开根目录即可预览。图标来自 Lucide，标题、导航和手写题注分别使用 Shippori Mincho B1、Zen Kaku Gothic New 和 Klee One。简体中文缺字由 Noto Serif SC 和 Noto Sans SC 补齐。字体按现有内容裁剪，文件及许可见 assets/type 目录。新增的生僻字会使用设备中已安装的字体。
+页面使用 HTML、CSS、JavaScript、Canvas 和 Three.js，无构建步骤。用静态 HTTP 服务器打开根目录即可预览。图标来自 Lucide，标题、导航和手写题注分别使用 Shippori Mincho B1、Zen Kaku Gothic New 和 Klee One。简体中文缺字由 Noto Serif SC 和 Noto Sans SC 补齐。字体按现有内容裁剪，文件及许可见 assets/type 目录。新增的生僻字会使用设备中已安装的字体。

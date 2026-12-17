@@ -3,23 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080e32">
+  <meta name="theme-color" content="#060918">
   <meta name="description" content="雪见樱的摄影小馆常用摄影器材，佳能 EOS R8 与 RF45mm F1.2 STM。">
   <title>摄影器材 · 雪见樱的摄影小馆</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/type.css?v=kaze1">
-  <link rel="stylesheet" href="../assets/studio.css?v=kaze1">
-  <link rel="stylesheet" href="gear.css?v=kaze1">
+  <link rel="stylesheet" href="../assets/studio.css?v=nova1">
+  <link rel="preload" as="image" href="../assets/milkyway.webp">
+  <link rel="stylesheet" href="gear.css?v=nova1">
   <script defer src="../assets/lucide.min.js"></script>
-  <script defer src="gear.js?v=kaze1"></script>
+  <script defer src="gear.js?v=nova1"></script>
 </head>
 <body>
+  <div class="space" aria-hidden="true">
+    <div class="spiral"></div>
+    <canvas id="stars"></canvas>
+  </div>
   <header>
     <a class="brand" href="../" aria-label="雪见樱的摄影小馆首页">
       <i data-lucide="aperture"></i>
       <span>雪见樱的摄影小馆<small>定格时间的魔法</small></span>
     </a>
-    <a class="return" href="../"><i data-lucide="arrow-left"></i> 返回首页</a>
+    <div class="actions">
+      <button id="freeze" aria-label="暂停动效" title="暂停动效" hidden><i data-lucide="pause"></i></button>
+      <a class="return" href="../"><i data-lucide="arrow-left"></i> 返回首页</a>
+    </div>
   </header>
   <main>
     <section aria-labelledby="heading" data-view="body">
@@ -29,11 +37,14 @@
         <a href="#lens"><i data-lucide="aperture"></i>镜头</a>
       </div>
       <div class="art">
-        <div class="portal" aria-hidden="true"></div>
-        <figure id="model">
-          <img src="../assets/r8.svg?v=meteor2" alt="佳能 EOS R8 搭配 RF45mm F1.2 STM 镜头的器材插画" width="1200" height="844">
-          <img src="../assets/rf45.svg?v=meteor2" alt="佳能 RF45mm F1.2 STM 定焦镜头插画" width="890" height="820" hidden>
+        <figure id="model" aria-label="佳能 EOS R8 三维机身">
+          <img id="poster" src="../assets/r8-orbit.webp" alt="佳能 EOS R8" width="1800" height="1440">
+          <canvas id="viewer" title="拖动旋转器材，也可使用方向键" aria-label="拖动旋转器材，也可使用方向键" hidden></canvas>
         </figure>
+        <div class="options">
+          <button id="attach"><i data-lucide="aperture"></i><span>装上镜头</span></button>
+          <button id="reset" hidden><i data-lucide="rotate-ccw"></i>还原视角</button>
+        </div>
       </div>
       <div aria-live="polite" class="entries">
         <article>
