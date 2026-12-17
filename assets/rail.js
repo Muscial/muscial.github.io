@@ -5,7 +5,7 @@
   const scene=document.querySelector('.rail-scene');
   const poster=document.querySelector('.sky-layer.evening');
   if(!scene || !poster || navigator.connection?.saveData)return;
-  let pending=false, cloud, train, time=0, last, retryAt=0;
+  let pending=false, cloud, train, time=0, last, retryAt=0, attempts=0;
   async function prepare(){
     pending=true;
     try {
@@ -15,21 +15,31 @@
         image.className='rail-'+name;
         image.decoding='async';
         image.src='assets/harbor/rail-'+name+'.webp';
-        await image.decode();
+        try {
+          await image.decode();
+        } catch {
+          // Retry only this layer once on a transient connection failure.
+          image.src+='?retry=1';
+          await image.decode();
+        }
         return image;
       }));
       scene.replaceChildren(...images);
       cloud=images[1];
       train=images[3];
       scene.classList.add('ready');
+      if(document.body.dataset.sky==='evening')document.querySelector('#time-notice').textContent='';
     } catch {
       // A failed layer must never leave a hole in the still painting.
-      retryAt=performance.now()+30000;
+      attempts++;
+      retryAt=performance.now()+Math.min(30000,3000*2**attempts);
     } finally {pending=false}
   }
   window.paintRail=t=>{
     if (!train){
-      if(!pending && poster.classList.contains('loaded') && performance.now()>=retryAt)prepare();
+      // The mini preview already covers the frame. A stalled or failed
+      // desktop poster must not block the independent animation layers.
+      if(!pending && attempts<3 && performance.now()>=retryAt)prepare();
       return;
     }
     // Use the shared animation clock so pause, hidden tabs and open

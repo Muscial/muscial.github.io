@@ -4,7 +4,7 @@
 
 ## 首页与器材
 
-[星夜](https://muscial.github.io/?sky=night)、[晴昼](https://muscial.github.io/?sky=day)和[黄昏](https://muscial.github.io/?sky=evening)共用一片贯穿首页、写真集和摄影手记的动态背景。首页默认星夜，选择会在当前标签页保留。移动鼠标或轻触水面可改变视角并激起涟漪。右上方可暂停场景，开启系统「减少动态效果」时默认静止。
+[首页](https://muscial.github.io/)默认展示黄昏跨海列车。切换到[星夜](https://muscial.github.io/?sky=night)、[晴昼](https://muscial.github.io/?sky=day)或[黄昏](https://muscial.github.io/?sky=evening)后，网址会记录当前场景，刷新和分享时保留选择。场景贯穿首页、写真集和摄影手记。移动鼠标或轻触水面可改变视角并激起涟漪。右上方可暂停场景，开启系统「减少动态效果」时默认静止。
 
 点击底部照片切换组照，点击大图或「查看组照」打开相册。手机可在画面上左右滑动。三个场景共用轻量预览，切换时会立即响应。高清背景加载失败时可再次点击当前场景重试。
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>雪见樱的摄影小馆-定格时间的魔法</title>
   <meta name="description" content="雪见樱的摄影小馆，人像写真与摄影手记。记录日常里的光、风和人。">
-  <meta name="theme-color" content="#080e32">
+  <meta name="theme-color" content="#442453">
   <meta property="og:title" content="雪见樱的摄影小馆-定格时间的魔法">
   <meta property="og:description" content="人像写真与摄影手记">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,14 +14,14 @@
   <link rel="stylesheet" href="assets/type.css?v=kaze1">
   <link rel="stylesheet" href="assets/studio.css?v=rail1">
   <script defer src="assets/studio-icons.js?v=flow1"></script>
-  <script defer src="assets/studio.js?v=flow1"></script>
+  <script defer src="assets/studio.js?v=rail2"></script>
   <script defer src="assets/gulls.js?v=voyage1"></script>
   <script defer src="assets/windows.js?v=port1"></script>
   <script defer src="assets/harbor.js?v=rail1"></script>
-  <script defer src="assets/rail.js?v=rail1"></script>
+  <script defer src="assets/rail.js?v=rail2"></script>
   <script defer src="assets/atmosphere.js?v=rail1"></script>
 </head>
-<body class="studio" data-sky="night">
+<body class="studio" data-sky="evening">
   <div class="scene" aria-hidden="true">
     <div class="view">
       <div class="sky-frame night">
@@ -46,7 +46,7 @@
       </div>
       <div class="sky-frame evening">
         <div class="rail-art">
-          <img alt="" decoding="async" class="mini" src="assets/harbor/rail-mini.webp">
+          <img alt="" decoding="async" fetchpriority="high" class="mini" src="assets/harbor/rail-mini.webp">
           <picture>
             <source media="(max-aspect-ratio:9/10), (max-width:760px) and (orientation:portrait)" data-srcset="assets/harbor/rail-compact.webp">
             <img alt="" decoding="async" class="sky-layer evening" data-src="assets/harbor/rail-poster.webp">
@@ -61,7 +61,7 @@
     <div class="veil"></div>
   </div>
   <main>
-    <section id="home" class="stage" data-time="night" aria-label="人像精选" aria-roledescription="轮播图">
+    <section id="home" class="stage" data-time="evening" aria-label="人像精选" aria-roledescription="轮播图">
       <header>
         <a class="brand" href="#home" aria-label="雪见樱的摄影小馆首页">
           <i data-lucide="aperture"></i>
@@ -87,8 +87,8 @@
       <div id="time" role="group" aria-label="切换场景光线">
         <span class="dial" aria-hidden="true"></span>
         <button data-time="day" aria-label="晴昼" title="晴昼" aria-pressed="false"><i data-lucide="sun"></i></button>
-        <button data-time="evening" aria-label="黄昏" title="黄昏" aria-pressed="false"><i data-lucide="sunset"></i></button>
-        <button data-time="night" aria-label="星夜" title="星夜" aria-pressed="true"><i data-lucide="moon-star"></i></button>
+        <button data-time="evening" aria-label="黄昏" title="黄昏" aria-pressed="true"><i data-lucide="sunset"></i></button>
+        <button data-time="night" aria-label="星夜" title="星夜" aria-pressed="false"><i data-lucide="moon-star"></i></button>
       </div>
       <span id="time-notice" role="status"></span>
       <a class="scroll" href="#works" aria-label="下滑查看写真集"><span lang="ja">写真集へ</span><i data-lucide="arrow-down"></i></a>

@@ -527,6 +527,7 @@ function sharpen(name,priority='high') {
     source?.removeAttribute('srcset');
     layer.removeAttribute('src');
     if (document.body.dataset.sky!==name) return;
+    if (name==='evening' && document.querySelector('.rail-scene.ready')) return;
     notice.textContent='正在显示预览，轻点场景重试';
     clearTimeout(noticeTimer);
     noticeTimer=setTimeout(()=>{notice.textContent=''},3500);
@@ -548,18 +549,16 @@ function setTime(next,initial=false) {
   if (initial) sharpen(next,'auto');
   else sharpenTimer=setTimeout(()=>sharpen(next),85);
   const url=new URL(location.href);
-  if (url.searchParams.has('sky') && url.searchParams.get('sky')!==next) {
+  if (!initial && url.searchParams.get('sky')!==next) {
     url.searchParams.set('sky',next);
     history.replaceState(history.state,'',url);
   }
-  try { sessionStorage.setItem('haru-sky-v2',next) } catch { /* Storage is optional */ }
 }
 for (const button of timeButtons) button.onclick=()=>setTime(button.dataset.time);
-let initialSky=new URLSearchParams(location.search).get('sky');
-if (!layers.has(initialSky)) {
-  try { initialSky=sessionStorage.getItem('haru-sky-v2') } catch { /* Storage is optional */ }
-}
-setTime(layers.has(initialSky)?initialSky:'night',true);
+// Direct visits always show the featured scene. Explicit links and refreshes
+// after a manual selection keep the requested sky.
+const initialSky=new URLSearchParams(location.search).get('sky');
+setTime(layers.has(initialSky)?initialSky:document.body.dataset.sky,true);
 const connection=navigator.connection;
 if (!connection?.saveData && !/2g|3g/.test(connection?.effectiveType)) {
   window.addEventListener('load',()=>{
