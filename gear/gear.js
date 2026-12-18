@@ -10,22 +10,34 @@ let startTime=0, last=0, time=0, request=0, editing=false;
 let angle=0, pitch=0, yawTarget=0, pitchTarget=0, dragging;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
+const lamp=get('#lamp'), density=get('#density'), amount=density.querySelector('input');
+let lit=false;
+function updateControls(){
+  attach.hidden=state!=='body'&&state!=='kit';
+  lamp.hidden=state!=='flash'||!viewer;
+  density.hidden=state!=='filter'||!viewer;
+}
 function display(){
-  const lens=location.hash==='#lens';
   const previous=state;
-  state=lens?'lens':mounted?'kit':'body';
-  gallery.dataset.view=lens?'lens':'body';
-  choices.forEach((item,i)=>{
-    if (i===Number(lens)) item.setAttribute('aria-current','true');
+  const tab=choices.find(item=>item.hash===location.hash)||choices[0];
+  const view=tab.hash.slice(1);
+  const index=choices.indexOf(tab);
+  state=view==='body'&&mounted?'kit':view;
+  gallery.dataset.view=view;
+  gallery.style.setProperty('--tab',index);
+  choices.forEach(item=>{
+    if(item===tab)item.setAttribute('aria-current','true');
     else item.removeAttribute('aria-current');
   });
-  document.querySelectorAll('article').forEach((a,i)=>{a.hidden=i!==Number(lens)});
-  document.title=(lens?'RF45mm F1.2 STM':'EOS R8')+' · 摄影器材 · 雪见樱的摄影小馆';
-  const name={kit:'佳能 EOS R8 搭配 RF45mm F1.2 STM',body:'佳能 EOS R8 机身',lens:'佳能 RF45mm F1.2 STM 镜头'}[state];
+  const articles=document.querySelectorAll('article');
+  articles.forEach((a,i)=>{a.hidden=i!==index});
+  document.title=articles[index].querySelector('h2').textContent+' · 摄影器材 · 雪见樱的摄影小馆';
+  const name={kit:'佳能 EOS R8 搭配 RF45mm F1.2 STM',body:'佳能 EOS R8 机身',lens:'佳能 RF45mm F1.2 STM 镜头',flash:'神牛 V1 mid C 圆头机顶闪光灯',filter:'卡色 67 mm ND + CPL 二合一滤镜'}[state];
   model.setAttribute('aria-label',name);
   poster.alt=name;
-  poster.src='../assets/'+({body:'r8-orbit',kit:'r8-kit',lens:'lens-orbit'})[state]+'.webp';
+  poster.src='../assets/'+({body:'r8-orbit',kit:'r8-kit',lens:'lens-orbit',flash:'flash-orbit',filter:'filter-orbit'})[state]+'.webp?v=glass1';
   get('#attach span').textContent=mounted?'卸下镜头':'装上镜头';
+  updateControls();
   if(previous!==state) {
     editing=false;angle=pitch=yawTarget=pitchTarget=0;
     startTime=time;
@@ -33,10 +45,18 @@ function display(){
     schedule();
   }
 }
+lamp.onclick=()=>{
+  lit=!lit;
+  lamp.setAttribute('aria-pressed',lit);
+  lamp.querySelector('span').textContent=lit?'关闭造型灯':'开启造型灯';
+  paint();
+};
+amount.oninput=()=>paint();
 get('.switch').addEventListener('keydown',e=>{
   if (!['ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();
-  const next=choices.find(a=>!a.hasAttribute('aria-current'));
+  const i=choices.findIndex(a=>a.hasAttribute('aria-current'));
+  const next=choices[(i+(e.key==='ArrowRight'?1:-1)+choices.length)%choices.length];
   next.focus();next.click();
 });
 choices.forEach(item=>item.onclick=e=>{
@@ -61,6 +81,7 @@ function paint(){
     roll:Math.sin(phase*.7)*.095+travel*.55,
     fall:Math.sin(phase*.94)*4.2-22*travel,
     shrink:-54*travel+Math.sin(phase*.84)*7,
+    lamp:lit,density:Number(amount.value)/100,
     separation:state==='kit'?travel*22:0
   });
 }
@@ -91,7 +112,7 @@ function dust(){
   sky.restore();
 }
 function resize(){
-  const ratio=Math.min(1.65,devicePixelRatio);
+  const ratio=Math.max(1.28,Math.min(1.85,devicePixelRatio));
   w=stars.clientWidth;h=stars.clientHeight;
   stars.width=Math.round(w*ratio);stars.height=Math.round(h*ratio);
   if(sky)sky.setTransform(ratio,0,0,ratio,0,0);
@@ -133,8 +154,8 @@ quiet.addEventListener('change',e=>setPause(e.matches));
 document.addEventListener('visibilitychange',()=>{last=0;schedule()});
 function rotate(y,p){
   editing=true;
-  yawTarget=clamp(y,-.69,1.12);
-  pitchTarget=clamp(p,-.58,.7);
+  yawTarget=y;
+  pitchTarget=clamp(p,-1.35,1.16);
   if(paused){angle=yawTarget;pitch=pitchTarget;paint()}
 }
 canvas.onpointerdown=e=>{
@@ -143,7 +164,7 @@ canvas.onpointerdown=e=>{
   dragging={x:e.clientX,y:e.clientY,a:yawTarget,b:pitchTarget};
 };
 canvas.onpointermove=e=>{
-  if(dragging) rotate(dragging.a+(e.clientX-dragging.x)*3/model.offsetWidth,dragging.b+(e.clientY-dragging.y)*2/model.offsetHeight);
+  if(dragging) rotate(dragging.a+(e.clientX-dragging.x)*5.4/model.offsetWidth,dragging.b+(e.clientY-dragging.y)*2/model.offsetHeight);
   else if(!editing&&!paused&&e.pointerType==='mouse'){
     yawTarget=(e.offsetX/model.offsetWidth-.5)*.39;
     pitchTarget=(e.offsetY/model.offsetHeight-.5)*.21;
@@ -163,18 +184,18 @@ reset.onclick=()=>{
 };
 function fallback(){
   viewer=null;canvas.hidden=reset.hidden=true;
-  model.classList.remove('ready');
+  model.classList.remove('ready');updateControls();
 }
 async function boot(){
   try{
     if(!window.WebGL2RenderingContext||!canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'}))return;
-    const {buildViewer}=await import('./renderer.js');
+    const {buildViewer}=await import('./renderer.js?v=glass1');
     viewer=buildViewer(canvas);
     canvas.tabIndex=0;canvas.hidden=reset.hidden=false;
     startTime=time;
     resize();
-    model.classList.add('ready');
-  }catch{fallback()}
+    model.classList.add('ready');updateControls();
+  }catch(error){console.warn("三维预览不可用，使用静态渲染图。",error);fallback()}
 }
 canvas.addEventListener('webglcontextlost',fallback);
 display();setPause(paused);resize();

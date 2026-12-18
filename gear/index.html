@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#060918">
-  <meta name="description" content="雪见樱的摄影小馆常用摄影器材，佳能 EOS R8 与 RF45mm F1.2 STM。">
+  <meta name="description" content="雪见樱的摄影小馆常用摄影器材，佳能 EOS R8、RF45mm F1.2 STM、神牛 V1 mid C 闪光灯和卡色 67 mm ND + CPL 二合一滤镜。">
   <title>摄影器材 · 雪见樱的摄影小馆</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/type.css?v=kaze1">
-  <link rel="stylesheet" href="../assets/studio.css?v=nova1">
+  <link rel="stylesheet" href="../assets/studio.css?v=glass1">
   <link rel="preload" as="image" href="../assets/milkyway.webp">
-  <link rel="stylesheet" href="gear.css?v=nova1">
+  <link rel="stylesheet" href="gear.css?v=glass1">
   <script defer src="../assets/lucide.min.js"></script>
-  <script defer src="gear.js?v=nova1"></script>
+  <script defer src="gear.js?v=glass1"></script>
 </head>
 <body>
   <div class="space" aria-hidden="true">
@@ -35,20 +35,24 @@
       <div class="switch" aria-label="切换器材" role="group">
         <a href="#body" aria-current="true"><i data-lucide="camera"></i>机身</a>
         <a href="#lens"><i data-lucide="aperture"></i>镜头</a>
+        <a href="#flash"><i data-lucide="zap"></i>闪光灯</a>
+        <a href="#filter"><i data-lucide="layers"></i>滤镜</a>
       </div>
       <div class="art">
         <figure id="model" aria-label="佳能 EOS R8 三维机身">
-          <img id="poster" src="../assets/r8-orbit.webp" alt="佳能 EOS R8" width="1800" height="1440">
+          <img id="poster" src="../assets/r8-orbit.webp?v=glass1" alt="佳能 EOS R8" width="1800" height="1440">
           <canvas id="viewer" title="拖动旋转器材，也可使用方向键" aria-label="拖动旋转器材，也可使用方向键" hidden></canvas>
         </figure>
         <div class="options">
           <button id="attach"><i data-lucide="aperture"></i><span>装上镜头</span></button>
+          <button id="lamp" hidden aria-pressed="false"><i data-lucide="lightbulb"></i><span>开启造型灯</span></button>
+          <label id="density" hidden>减光<input type="range" min="0" max="100" value="35" aria-label="调节滤镜减光强度"></label>
           <button id="reset" hidden><i data-lucide="rotate-ccw"></i>还原视角</button>
         </div>
       </div>
       <div aria-live="polite" class="entries">
         <article>
-          <div class="maker">CANON<span></span>01 / 02</div>
+          <div class="maker">CANON<span></span>01 / 04</div>
           <h2>EOS R8</h2>
           <p>佳能全画幅微单相机</p>
           <dl>
@@ -60,7 +64,7 @@
           <a class="details" href="https://personal.canon.jp/product/camera/eos/r8/spec" target="_blank" rel="noopener">佳能官方规格<i data-lucide="arrow-up-right"></i></a>
         </article>
         <article hidden>
-          <div class="maker">CANON<span></span>02 / 02</div>
+          <div class="maker">CANON<span></span>02 / 04</div>
           <h2>RF45mm <span>F1.2 STM</span></h2>
           <p>佳能大光圈标准定焦镜头</p>
           <dl>
@@ -70,6 +74,30 @@
             <div><dt>镜头重量</dt><dd>约 346 g</dd></div>
           </dl>
           <a class="details" href="https://personal.canon.jp/product/camera/rf/rf45-f12/spec" target="_blank" rel="noopener">佳能官方规格<i data-lucide="arrow-up-right"></i></a>
+        </article>
+        <article hidden>
+          <div class="maker">GODOX<span></span>03 / 04</div>
+          <h2>V1 mid <span>C</span></h2>
+          <p>神牛圆头机顶闪光灯 · 佳能版</p>
+          <dl>
+            <div><dt>闪光能量</dt><dd>55 Ws</dd></div>
+            <div><dt>灯头变焦</dt><dd>24–105 mm</dd></div>
+            <div><dt>全功率回电</dt><dd>约 1.7 秒</dd></div>
+            <div><dt>含电池重量</dt><dd>约 413 g</dd></div>
+          </dl>
+          <a class="details" href="https://www.godox.com.cn/product-e/Flash/V1mid.html" target="_blank" rel="noopener">神牛官方规格<i data-lucide="arrow-up-right"></i></a>
+        </article>
+        <article hidden>
+          <div class="maker">KASE<span></span>04 / 04</div>
+          <h2>ND + CPL <span>Ø67 mm</span></h2>
+          <p>卡色可调减光偏振二合一滤镜</p>
+          <dl>
+            <div><dt>滤镜口径</dt><dd>67 mm</dd></div>
+            <div><dt>可调减光</dt><dd>控制进光量</dd></div>
+            <div><dt>圆偏振</dt><dd>减弱水面与玻璃反光</dd></div>
+            <div><dt>搭配镜头</dt><dd>RF45mm F1.2 STM</dd></div>
+          </dl>
+          <a class="details" href="https://www.kasecn.com/products_detail/115.html" target="_blank" rel="noopener">卡色产品介绍<i data-lucide="arrow-up-right"></i></a>
         </article>
       </div>
     </section>

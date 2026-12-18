@@ -18,17 +18,17 @@ section{
 }
 h1{grid-area:heading;font:clamp(23px,2.1vw,36px)/1.4 var(--serif);letter-spacing:.18em;margin:0 0 clamp(12px,2.5vh,28px)}
 h1 small{display:inline-block;font:1.1em/1 var(--hand);letter-spacing:.01em;transform:rotate(-6deg);color:#d2e4fa}
-.switch{--gap:26px;grid-area:switch;display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:clamp(22px,4vh,52px);justify-self:start;position:relative}
-.switch a{font:15px/1.5 var(--serif);letter-spacing:.16em;gap:8px;min-height:44px;color:#c9d9f5}
+.switch{--gap:clamp(7px,1.1vw,26px);grid-area:switch;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:clamp(22px,4vh,52px);width:min(100%,440px);position:relative}
+.switch a{white-space:nowrap;justify-content:center;font:clamp(12px,1.15vw,15px)/1.5 var(--serif);letter-spacing:.08em;gap:6px;min-height:44px;color:#c9d9f5}
 .switch svg{width:19px;height:19px}
 .switch a[aria-current]{color:var(--light)}
-.switch:after{content:"";position:absolute;inset:auto auto 0 0;height:1px;width:calc((100% - var(--gap))/2);background:var(--light);box-shadow:0 0 9px #ffd89966}
-[data-view=lens] .switch:after{transform:translateX(calc(100% + var(--gap)))}
+.switch:after{content:"";position:absolute;inset:auto auto 0 0;height:1px;width:calc((100% - var(--gap)*3)/4);transform:translateX(calc(var(--tab,0)*(100% + var(--gap))));background:var(--light);box-shadow:0 0 9px #ffd89966}
+
 .entries{grid-area:entries;align-self:start;min-width:0}
 .maker{gap:15px;font:13px/1.5 var(--latin);letter-spacing:.22em;color:#d5e6fe;font-variant-numeric:lining-nums tabular-nums}
 .maker span{width:45px;height:1px;background:currentColor;opacity:.76;transform-origin:left}
 h2{font:400 var(--display-size)/1 var(--latin);font-variant-numeric:lining-nums;letter-spacing:.01em;margin:10px 0 12px;display:flex;align-items:baseline;align-content:center;flex-wrap:wrap;min-height:var(--display-size);color:#fffdf9}
-article:last-child h2{font-size:clamp(28px,3.7vw,78px);letter-spacing:0;column-gap:.24em}
+:is([data-view=lens],[data-view=filter]) h2{font-size:clamp(28px,3.7vw,78px);letter-spacing:0;column-gap:.24em}
 h2 span{white-space:nowrap;font-size:.74em}
 article p{font:18px/1.6 var(--serif);letter-spacing:.15em}
 dl{margin:clamp(22px,3.6vh,52px) 0 14px;width:min(94%,440px)}
@@ -47,7 +47,19 @@ dd{font-size:15px;margin-left:10px;letter-spacing:.04em;font-variant-numeric:tab
 .options{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);gap:16px;white-space:nowrap}
 .options button{gap:9px;justify-content:center;min-height:44px;padding:0 14px;letter-spacing:.1em;font-size:13px;color:#f5f6ff;border-radius:26px;background:#10172d94;border:1px solid #cfe6ff6e;backdrop-filter:blur(12px)}
 .options button:hover,.options button:focus-visible{color:white;border-color:white}
-[data-view=lens] #attach{display:none}
+[data-view=flash] h2{column-gap:.18em}
+#density{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.08em;color:#f5f6ff;border:1px solid #cfe6ff6e;background:#10172d94;backdrop-filter:blur(12px);padding:0 13px;height:44px;border-radius:26px}
+#density input{width:clamp(76px,8.6vw,146px);height:30px;margin:0;accent-color:#ffe1af;cursor:ew-resize}
+#lamp[aria-pressed=true]{border-color:#ffdfae;background:#4b382894;color:#ffe2ae}
+@media(min-width:681px) and (max-width:965px){
+  .switch{--gap:5px}
+  .switch a{font-size:12px;gap:3px}
+  .switch svg{width:15px}
+  .options{gap:6px}
+  .options button{font-size:12px;padding:0 9px;gap:6px}
+  #density{padding:0 9px}
+  dd{font-size:13px;letter-spacing:0}
+}
 footer{width:90%;padding:24px 0 max(26px,env(safe-area-inset-bottom));color:#dbe9ff;border-top-color:#d0e6ff50;display:flex;gap:30px}
 @media(prefers-reduced-motion:no-preference){
   .switch a,.return,.details,footer a{transition:color .22s}
@@ -83,7 +95,6 @@ footer{width:90%;padding:24px 0 max(26px,env(safe-area-inset-bottom));color:#dbe
   .actions{gap:10px}
   #freeze{width:33px;height:33px}
   #freeze svg{width:14px;height:14px}
-  .space{height:calc(clamp(260px,45svh,570px) + 195px)}
   .spiral{background:linear-gradient(180deg,#070b229c 0%,transparent 32%,transparent 65%,#050715 97%),url(../assets/milkyway.webp) 76% center/cover no-repeat}
   .art{height:clamp(260px,45svh,570px);margin-bottom:18px}
   .options{gap:8px;bottom:0}
@@ -92,14 +103,17 @@ footer{width:90%;padding:24px 0 max(26px,env(safe-area-inset-bottom));color:#dbe
   header{padding-right:5vw}
   .return{font-size:12px;gap:7px;letter-spacing:.04em}
   main{padding:12px 0}
-  section{--display-size:clamp(48px,13vw,64px);grid-template-areas:"heading switch" "art art" "entries entries";grid-template-columns:1fr auto;column-gap:0}
+  section{--display-size:clamp(48px,13vw,64px);grid-template-areas:"heading" "switch" "art" "entries";grid-template-columns:minmax(0,1fr);column-gap:0}
   h1{font-size:21px;margin:0}h1 small{display:none}
-  .switch{--gap:18px;margin:0}
-  .switch a{font-size:14px;gap:6px;letter-spacing:.04em}
+  .switch{--gap:5px;margin:6px 0 0;width:100%}
+  #density{height:40px;font-size:12px;padding:0 11px}
+  #density input{width:22vw}
+  .space{height:calc(clamp(260px,45svh,570px) + 236px)}
+  .switch a{min-height:44px;font-size:clamp(12px,3.5vw,15px);gap:4px;letter-spacing:.03em}
   .switch svg{width:17px}
   #model{width:min(110vw,54svh);left:50%;top:41%}
   h2{margin:7px 0}
-  article:last-child h2{font-size:min(40px,9.6vw)}
+  :is([data-view=lens],[data-view=filter]) h2{font-size:min(40px,9.6vw)}
   .maker{font-size:12px}
   article p{font-size:15px}
   dl{width:100%;margin:16px 0 6px}
@@ -108,4 +122,7 @@ footer{width:90%;padding:24px 0 max(26px,env(safe-area-inset-bottom));color:#dbe
   footer{gap:16px;flex-wrap:wrap}
   footer a{letter-spacing:.03em;gap:3px}
 }
-@media(max-width:360px){.actions{gap:5px}#freeze{width:29px;height:29px}.brand svg{width:26px}.return{font-size:11px}footer{gap:8px}}
+@media(max-width:360px){
+  .switch svg{width:14px}
+  .options button{padding:0 10px}
+  dd{font-size:13px}.actions{gap:5px}#freeze{width:29px;height:29px}.brand svg{width:26px}.return{font-size:11px}footer{gap:8px}}

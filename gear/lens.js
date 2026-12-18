@@ -1,3 +1,5 @@
+import { satin } from './materials.js?v=glass1'
+
 // Canon RF45mm F1.2 STM. All profiles are [distance from flange, radius] in mm.
 const wordmark = 'M53 3L49 18Q38 5 32 4C23 3 16 11 18 24C20 37 33 44 43 39Q48 37 53 31L56 34Q49 48 32 49C15 50 2 41 1 27C0 11 15 0 32 0Q43 0 53 3ZM55 17C66 10 78 10 85 13Q92 15 94 22L100 47H84L83 43C75 50 59 51 56 42Q52 30 79 26L78 22C76 13 64 16 58 21ZM80 30C69 33 69 42 76 42Q80 42 82 39ZM99 17L115 12L116 16Q127 9 135 12Q142 13 144 22L150 47H134L128 23Q126 16 117 21L123 47H107L101 19ZM167 11C181 11 191 19 192 29C193 40 184 49 170 49C156 49 146 41 146 30C146 19 156 11 167 11ZM165 15C159 15 161 25 163 32Q166 45 173 45C179 45 177 35 175 28Q171 15 165 15ZM190 17L206 12L207 16Q218 9 226 12Q233 13 235 22L241 47H225L219 23Q217 16 208 21L214 47H198L192 19Z'
 
@@ -8,13 +10,13 @@ export function makeLens(THREE) {
   lens.name = 'RF45mm F1.2 STM'
   const finish = (color, roughness, metalness = 0, extra = {}) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra })
-  const shell = finish(0x26262a, .46, .1)
-  const alloy = finish(0xc1c2c6, .29, .86)
+  const shell = satin(THREE, finish(0x222326, .54, .18), .48)
+  const alloy = satin(THREE, finish(0xc1c2c6, .28, .81), .18)
   const trim = finish(0x95959b, .315, .75)
-  const liner = finish(0x18191c, .52, .06)
+  const liner = satin(THREE, finish(0x131416, .65, .12), .39)
   const seam = finish(0x0b0b0e, .74)
-  const rubber = finish(0x222226, .52, .025, { vertexColors: true })
-  const grip = finish(0x28282b, .41, .12, { vertexColors: true, flatShading: true })
+  const rubber = satin(THREE, finish(0x252629, .61, .035, { vertexColors: true }), .62)
+  const grip = satin(THREE, finish(0x26272a, .48, .19, { vertexColors: true, flatShading: true }), .33)
   const enamel = finish(0xe9e6df, .4, .1)
 
   function add(name, geometry, material, parent = lens) {
@@ -76,6 +78,11 @@ export function makeLens(THREE) {
   baffle.push([67.64, 21], [67.65, 20.67], [67.45, 20.31], [67.38, 20.12],
     [67.24, 19.78], [66.08, 19.64], [65.98, 19.31], [65.83, 19.12], [65.73, 19.05])
   turn('Stray light baffle', liner, baffle)
+  turn('Lens retaining bevel', seam, [[65.75,19.05],[66.12,19.22],[66.15,19.42],[65.92,19.51]])
+  turn('Filter rim chamfer', shell, [[74.98,35],[75.01,34.94],[75.015,34.9]])
+  for (let i=0; i<3; ++i) {
+    turn('Hood bayonet', shell, [[70.47,36],[70.7,36.64],[71.7,36.64],[71.85,36.49],[71.85,35.9]], 32, i*tau/3 + .28, .84)
+  }
 
   // A closed mesh per ring keeps the draw count independent of the tooth count.
   function relief(name, material, columns, rows, sample) {
@@ -292,7 +299,13 @@ const fragmentShader = /* glsl */ `
     light += vec3(18.,23.,24.) * bell((r-.979)/.012);
     light *= 1. - smoothstep(.972,1.002,r);
 
-    vec3 srgb = (light + 3.) / 255.;
+    // Keep the pupil black. Limit the broad wash of the anti-reflection
+    // coating and retain small, brighter ghosts from the internal glass.
+    float neutral = dot(light,vec3(.23,.68,.09));
+    light = mix(light,vec3(neutral),.26) * vec3(.57,.53,.49);
+    light += vec3(24.,27.,21.) * strip(p + vec2(.43,-.59), vec2(.092,.027), .74);
+    light += vec3(64.,73.,61.) * glow(pupil + vec2(.14,-.24), vec2(.019,.017));
+    vec3 srgb = (light + 2.5) / 255.;
     gl_FragColor = vec4(pow((srgb + .055)/1.055, vec3(2.4)), 1.);
     #include <colorspace_fragment>
   }

@@ -1,6 +1,6 @@
 # 雪见樱的摄影小馆-定格时间的魔法
 
-[人像写真与摄影手记](https://muscial.github.io/) · [机身与镜头](https://muscial.github.io/gear/) · [编辑作品](https://muscial.github.io/admin/) · [样片与署名](CREDITS.md)
+[人像写真与摄影手记](https://muscial.github.io/) · [摄影器材](https://muscial.github.io/gear/) · [编辑作品](https://muscial.github.io/admin/) · [样片与署名](CREDITS.md)
 
 ## 首页与器材
 
@@ -12,11 +12,11 @@
 
 点首页右上角的「音乐」选择电影，再点播放。默认是《你的名字。》的《三葉のテーマ》，还可切换到《天气之子》的《Grand Escape》和《铃芽之旅》的《すずめ feat. 十明》。收起播放器可边听边看照片，关闭面板会停止播放。本站按需加载 Apple Music 官方播放器，未登录时实测每首可试听约 30 秒。曲目可用性与播放时长由平台决定，面板也提供网易云音乐单曲链接。
 
-[机身](https://muscial.github.io/gear/#body)和[镜头](https://muscial.github.io/gear/#lens)可分别分享。拖动或按方向键旋转器材，在机身页可以装卸镜头。EOS R8 和 RF45mm F1.2 STM 的三维模型参考佳能官网产品图绘制，用于外观示意。规格来自佳能日本官网，器材资料与样片的拍摄参数相互独立。
+[佳能 EOS R8](https://muscial.github.io/gear/#body)、[RF45mm F1.2 STM](https://muscial.github.io/gear/#lens)、[神牛 V1 mid C](https://muscial.github.io/gear/#flash) 和 [卡色 67 mm 可调 ND + CPL 滤镜](https://muscial.github.io/gear/#filter) 可分别分享。拖动或按方向键旋转器材，可在机身页装卸镜头，在闪光灯页开关造型灯，在滤镜页拖动滑块调节减光。三维外观参考厂商公开产品图，滤镜刻度和透光变化为视觉示意。器材信息与样片的拍摄参数相互独立。
 
-器材页代码和 Three.js 许可位于 gear 目录，银河背景为 assets/milkyway.webp。浏览器不支持 WebGL 2 时，机身、套机和镜头依次使用 assets/r8-orbit.webp、assets/r8-kit.webp 和 assets/lens-orbit.webp 展示。
+器材页代码和 Three.js 许可位于 gear 目录，银河背景为 assets/milkyway.webp。不支持 WebGL 2 的设备会显示相应器材的静态渲染图。
 
-三个场景均配有横版与竖版构图，背景插画在 assets/harbor 目录。晴昼与星夜的天空、主云和岸景由原画分层导出，assets/wind.js 仅移动主云。assets/harbor.js 负责双流星、桥上车流和渡船，assets/windows.js 记录原画窗灯坐标。黄昏切换到跨海列车后，assets/rail.js 按需载入夕阳、主云、远桥、列车和近拱。启用省流量或减少动态效果时，黄昏默认显示插画静帧。旧海港版本保存在 [backup/yukimi-harbor](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-harbor)，更早的版本保存在 [backup/yukimi-flow](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-flow)。
+三个场景均配有横版与竖版构图，背景插画在 assets/harbor 目录。晴昼与星夜的天空、主云和岸景由原画分层导出，assets/wind.js 仅移动主云。assets/harbor.js 负责分裂流星与尾迹、桥上车流和渡船，assets/windows.js 记录原画窗灯坐标。黄昏切换到跨海列车后，assets/rail.js 按需载入夕阳、主云、远桥、列车和近拱。启用省流量或减少动态效果时，黄昏默认显示插画静帧。旧海港版本保存在 [backup/yukimi-harbor](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-harbor)，更早的版本保存在 [backup/yukimi-flow](https://github.com/Muscial/muscial.github.io/tree/backup/yukimi-flow)。
 
 ## 首次换图
 

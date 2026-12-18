@@ -1,3 +1,5 @@
+import { satin } from './materials.js?v=glass1'
+
 // Top view in reference pixels, looking down the Y axis with the lens at the top.
 export function addDials(THREE, body) {
   const T = THREE, px = 5.58, tau = 2 * Math.PI
@@ -16,8 +18,8 @@ export function addDials(THREE, body) {
   function batch(name, options) {
     return { name, options, positions: [], normals: [], colors: [], uv: [], indices: [] }
   }
-  const plastic = batch('Selector mouldings', { roughness: .54, metalness: .14 })
-  const metal = batch('Knurls and shoe', { roughness: .32, metalness: .58 })
+  const plastic = batch('Selector mouldings', { roughness: .57, metalness: .08 })
+  const metal = batch('Knurls and shoe', { roughness: .34, metalness: .67 })
   const print = batch('Dial faces and markings', { roughness: .41, metalness: .25, map: atlas, alphaTest: .22 })
   function add(part, g, color) {
     const first = part.positions.length / 3
@@ -242,7 +244,8 @@ export function addDials(THREE, body) {
     g.setAttribute('color', new T.Float32BufferAttribute(part.colors, 3))
     if (part.uv.length) g.setAttribute('uv', new T.Float32BufferAttribute(part.uv, 2))
     g.setIndex(part.indices)
-    const mesh = new T.Mesh(g, new T.MeshStandardMaterial({vertexColors:true, ...part.options}))
+    const material = new T.MeshStandardMaterial({vertexColors:true, ...part.options})
+    const mesh = new T.Mesh(g, part === print ? material : satin(T,material,part === metal ? .21 : .54))
     mesh.name = part.name
     mesh.castShadow = mesh.receiveShadow = true
     body.add(mesh)

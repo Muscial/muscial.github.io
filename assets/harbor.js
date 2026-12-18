@@ -23,84 +23,129 @@
   function shine(c,stamp,x,y,r,k=1) {
     c.drawImage(stamp,x-r,y-r*k,2*r,2*r*k);
   }
-  // Two curved ion trails separate into blue and coral filaments.
-  function streak(c,x,y,length,angle,size,opacity,warm,t) {
-    if(opacity<=.002)return;
+  // A pair of luminous fragments share a path until the lower one separates.
+  // Trails are sampled from the head's earlier positions so both forks join.
+  const blueCore=haze('#479eff'), pinkCore=haze('#ff5389');
+  const fit=(a,b,x)=>ease((x-a)/(b-a));
+  function trajectory(s,fork){
+    const u=s+.09*s*s,split=Math.max(0,s-.22);
+    return [.692-.323*u+fork*(.165*split*split+.035*split),
+            .119+.348*u+.062*u*u+fork*(.158*split+.072*split*split)];
+  }
+  function atmosphereGlow(c,x,y,rx,ry,col,opacity){
+    if(opacity<.001)return;
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,col+'b0');g.addColorStop(.38,col+'5b');g.addColorStop(1,col+'00');
+    c.save();c.globalAlpha=opacity;c.translate(x,y);c.scale(rx,ry);
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+  }
+  function fragment(c,s,t,w,h,scale,strength,fork) {
+    if(strength<.004)return;
+    const [u,v]=trajectory(s,fork);
+    const x=u*w,y=v*h;
+    const seed=trajectory(s-.008,fork);
+    const angle=Math.atan2(h*(seed[1]-v),w*(seed[0]-u));
+    const acrossX=-Math.sin(angle),acrossY=Math.cos(angle);
+    const k=scale*(fork?.74:1);
+    const heat=fork?pinkCore:blueCore;
+    const wave=1+.031*sin(t*4.32)+.018*sin(t*7.37);
+    const extent=fork?min(.79,s-.216):1.57;
+    const end=trajectory(s-extent,fork);
+    const colors=fork?['#fff9ee','#ffadd7','#f34e96','#ae3abc']:['#f5feff','#7ffaff','#18adff','#575bff'];
+    function ink(alpha,palette=colors) {
+      const g=c.createLinearGradient(x,y,end[0]*w,end[1]*h);
+      g.addColorStop(0,palette[0]);g.addColorStop(.088,palette[1]);
+      g.addColorStop(.33,palette[2]);g.addColorStop(.62,palette[3]+'88');g.addColorStop(1,palette[3]+'00');
+      c.globalAlpha=strength*alpha;return g;
+    }
+    const N=46;
+    const pts=[];
+    for(let i=0;i<=N;i++){
+      const p=i/N,dt=p*extent,[a,b]=trajectory(s-dt,fork);
+      // Perpendicular turbulent motion increases as the wake disperses.
+      const ripple=sin(28*dt-2*t)+.64*sin(dt*56+1.6*t)+.34*sin(dt*127-1.42*t);
+      pts.push([a*w,b*h,k*(1-Math.exp(-dt*12)),ripple]);
+    }
+    function trail(width,offset,roughness,alpha,palette){
+      c.fillStyle=ink(alpha,palette);
+      c.beginPath();
+      for(const sign of [-1,1]){
+        for(let i=0;i<=N;i++){
+          const [px,py,r,ripple]=pts[sign<0?i:N-i];
+          const distance=sign<0?i/N:1-i/N;
+          const thickness=width*k*(.19+min(1,distance*6)*.91)*(1-.55*distance);
+          const d=sign*thickness+r*(offset+roughness*ripple);
+          c.lineTo(px+d*acrossX,py+d*acrossY);
+        }
+      }
+      c.closePath();c.fill();
+    }
+    trail(24,0,.84,.025);
+    trail(15,0,.58,.033);
+    trail(9,0,.44,.066);
+    trail(5.4,0,.36,.105);
+    trail(2.4,0,.28,.23);
+    trail(1.16,0,.21,.6);
+    trail(.53,0,.13,.98,fork?['#fffde5','#fff5e3','#ffad9e','#ed5174']:['#ffffff','#ffffff','#bcf5ff','#b98aff']);
+    trail(.31,3.8,.89,.73,['#fffef1','#ffbc9b','#fa6bad','#8a59ff']);
+    trail(.36,-3.15,.66,.68);
+    trail(.17,-6.8,1.18,.38);
+    // Seeds are stable across frames. The first few particles are noticeably
+    // heavier, leaving short detached incandescent threads in the wake.
+    c.lineCap='round';
+    const count=fork?35:84;
+    for(let i=0;i<count;i++){
+      const q=(i*.618034+t*(.15+.04*sin(i*19)))%1;
+      const dt=q*min(extent,.94),[a,b]=trajectory(s-dt,fork);
+      const spread=(sin(i*71.8)+.38*sin(i*531.2+t))*(5+19*q)*k;
+      const tx=a*w+spread*.55,ty=b*h+spread;
+      const len=(i%11===0?8:1.75)*k*(1-q*.75);
+      c.globalAlpha=strength*min(1,q*26)*pow(1-q,1.25)*(.64+.36*sin(i+t*4));
+      c.strokeStyle=i%4===0?'#ff8b79':i%3===0?'#fff5b4':fork?'#ffa0cd':'#ccfcff';
+      c.lineWidth=k*(i%11===0?1:.59);
+      c.beginPath();c.moveTo(tx,ty);c.lineTo(tx+len*acrossY,ty-len*acrossX);c.stroke();
+    }
     c.save();
     c.translate(x,y);
+    c.globalAlpha=strength*.32;
+    shine(c,heat,0,0,146*k*wave);
+    c.globalAlpha=strength*.74;
+    shine(c,heat,0,0,59*k*wave);
+    shine(c,heat,0,0,25*k);
+    c.globalAlpha=strength*.78;
+    shine(c,heat,0,0,102*k,.012);
+    shine(c,heat,0,0,1.5*k,34);
     c.rotate(angle);
-    c.globalCompositeOperation='lighter';
-    c.globalAlpha=opacity;
-    const flare=warm?rose:ice;
-    const colors=warm?['#fff5d4','#ff865d','#ff356b']:['#d9ffff','#36d8ff','#5886ff'];
-    const bend=length*(warm?.094:-.079);
-    c.lineCap='round';
-    const gradient=c.createLinearGradient(0,0,length,0);
-    gradient.addColorStop(0,colors[0]);
-    gradient.addColorStop(.24,colors[1]);
-    gradient.addColorStop(.63,colors[2]+'a8');
-    gradient.addColorStop(1,colors[2]+'00');
-    c.strokeStyle=gradient;
-    c.beginPath();
-    c.moveTo(0,0);
-    c.quadraticCurveTo(.48*length,0,length,bend);
-    for (const [w,a] of [[19,.049],[6,.125],[1.6,.74],[.55,1]]){
-      c.globalAlpha=opacity*a;
-      c.lineWidth=max(.55,w*size);
-      c.stroke();
-    }
-    if(size>.7){
-      c.beginPath();
-      c.moveTo(0,0);
-      c.quadraticCurveTo(.4*length,4.6*size,length,bend+13*size);
-      const strand=c.createLinearGradient(0,0,length,0);
-      strand.addColorStop(0,'#fff2c3');
-      strand.addColorStop(.48,warm?'#f7a47f':'#ff60b6');
-      strand.addColorStop(1,'#cc5aff00');
-      c.lineWidth=size;
-      c.strokeStyle=strand;
-      c.globalAlpha=.82*opacity;
-      c.stroke();
-      for(let i=0;i<42;i++){
-        const s=(i*.618+t*.32)%1;
-        c.globalAlpha=opacity*pow(1-s,1.6)*(.47+.46*sin(i*2.37+t*6));
-        c.fillStyle=i%2?'#ffb3a0':'#dffbff';
-        const r=(.6+.43*sin(i*728))*size;
-        c.fillRect(s*length,bend*s*s+sin(i*37.2)*size*(4+26*s),r*1.9,r);
-      }
-    }
-    c.globalAlpha=.69*opacity;
-    shine(c,flare,0,0,size*95);
-    shine(c,flare,0,0,size*42);
-    shine(c,flare,0,0,size*120,.014);
-    shine(c,flare,0,0,size*15);
-    c.rotate(-angle);
-    c.globalAlpha=opacity;
-    shine(c,flare,0,0,size*52,.027);
-    shine(c,flare,0,0,size*1.2,25);
-    c.fillStyle='#fff';
-    c.beginPath();
-    c.arc(0,0,size*1.86,0,tau);
-    c.fill();
+    c.globalAlpha=strength;
+    shine(c,heat,6*k,0,32*k,.24);
+    c.fillStyle='#fffbec';
+    c.beginPath();c.ellipse(1.6*k,0,5.2*k*wave,2.14*k,0,0,tau);c.fill();
     c.restore();
   }
-  function comets(c,t,x,w,h,opacity){
-    const s=min(w*.00119,h*.00275);
-    const phase=(t+6)%13/13;
-    const a=opacity*ease(phase/.18)*ease((1-phase)/.22);
-    const leadX=x+w*(.62-.244*phase);
-    const leadY=h*(.245+.338*phase);
-    const angle=-Math.atan2(h*.338,w*.244);
-    streak(c,leadX,leadY,w*.471,angle,s,a,false,t);
-    const split=phase*phase;
-    streak(c,leadX-w*.059*split,leadY+h*(.017+.238*split),w*.206,angle-.23,s*.61,a,true,t);
-    for(let i=0;i<4;i++){
-      const k=((t+i*3.98)%12.6)/2.85;
-      if(k>1)continue;
-      const ax=[.52,.87,.691,.327][i];
-      const ay=[.014,.111,.092,.087][i];
-      streak(c,x+w*(ax-.209*k),h*(ay+.266*k),w*.162,angle-.048*i,s*.286,opacity*sin(PI*k)*.93,i===1,t);
-    }
+  let passage=0,previousTime;
+  function comets(c,t,x,w,h,opacity,vertical){
+    if(t===0){passage=0;previousTime=0}
+    if(previousTime!==undefined&&t>=previousTime&&t-previousTime<.16)passage+=t-previousTime;
+    previousTime=t;
+    const phase=(passage+6.05)%11.5/11.5;
+    const s=.032+.957*phase;
+    const a=opacity*fit(0,.15,phase)*(1-fit(.827,1,phase));
+    const k=min(2.2,max(vertical?1.09:.94,min(w/840,h/534)));
+    const [u,v]=trajectory(s,0);
+    c.save();
+    c.translate(x,0);
+    c.globalCompositeOperation='lighter';
+    const split=fit(.22,.42,s)*(1-fit(.77,.94,s));
+    const altitude=vertical?.679:.643;
+    const reflection=fit(.30,.64,s)*a;
+    atmosphereGlow(c,u*w,altitude*h,w*.19,h*.086,'#377bff',reflection*.4);
+    atmosphereGlow(c,(u+.061)*w,altitude*h,w*.117,h*.077,'#ff577b',reflection*.54*split);
+    // The fragments dissolve above the skyline, even on narrow viewports.
+    fragment(c,s,t,w,h,k,a*split,1);
+    fragment(c,s,t,w,h,k,a,0);
+    const flash=1-fit(.001,.065,Math.abs(s-.275));
+    if(flash>0)atmosphereGlow(c,u*w,v*h,k*65,k*45,'#ffd7bc',.19*a*flash);
+    c.restore();
   }
   function town(c,sky,t,left,span,h,vertical,a){
     const points=window.harborLights?.[sky];
@@ -202,7 +247,10 @@
     const a=c.globalAlpha;
     c.save();
     if(sky==='night'){
-      comets(c,t,left+(vertical?.044*span:0),span,vertical?.635*h:h,a);
+      // In the portrait crop the caption occupies the left side. Keep the
+      // split between the text and the vertical scene switcher.
+      const screen=vertical?(left+.53*span)/.60:span;
+      comets(c,t,vertical?.244*screen:left,vertical?.91*screen:span,vertical?.54*h:h,a,vertical);
       bridge(c,t,left,span,h,a,vertical);
     }
     town(c,sky,t,left,span,h,vertical,a);

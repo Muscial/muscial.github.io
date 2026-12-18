@@ -1,4 +1,5 @@
-import { addDials } from './dials.js';
+import { addDials } from './dials.js?v=glass1';
+import { satin } from './materials.js?v=glass1';
 
 // Dimensions in millimetres. The RF flange is the XY plane at z=0.
 export function makeBody(T) {
@@ -52,7 +53,7 @@ export function makeBody(T) {
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const grain=canvas(512,512,(c,W,H)=>{
     const img=c.createImageData(W,H);
-    const n=55, grid=Array.from({length:n*n},()=>[.1+.8*rand(),.12+.76*rand(),rand()]);
+    const n=47, grid=Array.from({length:n*n},()=>[.1+.8*rand(),.12+.76*rand(),rand()]);
     for(let j=0;j<H;j++) for(let i=0;i<W;i++){
       const u=i*n/W,v=j*n/H;
       let a=8,b=8,r=0;
@@ -61,7 +62,7 @@ export function makeBody(T) {
         const d=(xx+p[0]-u)**2+(yy+p[1]-v)**2;
         if(d<a){b=a;a=d;r=p[2]}else if(d<b)b=d;
       }
-      const value=60+Math.min(1,(b-a)*6)*80+rand()*24+32*r-24*a;
+      const value=41+Math.min(1,(b-a)*3.6)*119+rand()*32+46*r-54*a;
       const k=(j*W+i)*4;
       img.data[k]=img.data[k+1]=img.data[k+2]=value;img.data[k+3]=255;
     }
@@ -69,34 +70,43 @@ export function makeBody(T) {
   });
   grain.colorSpace=T.NoColorSpace;
   grain.wrapS=grain.wrapT=T.RepeatWrapping;
-  const rough=surface(0x303136,.58,.12,{map:grain,bumpMap:grain,bumpScale:.73});
-  const shell=surface(0x2c2d31,.47,.26);
-  const base=surface(0x17181b,.53);
+  const rough=surface(0x333437,.56,.04,{map:grain,bumpMap:grain,bumpScale:.32});
+  const shell=satin(T,surface(0x2c2e31,.56,.17));
+  const base=satin(T,surface(0x17181b,.62),.63);
   const gasket=surface(0x0e0f12,.69);
   const band=surface(0x404247,.32,.65);
-  const nickel=surface(0xd4d4d3,.32,.35);
+  // Lathe marks run concentrically around the optical axis.
+  const nickel=surface(0xd1d1ce,.34,.65);
   nickel.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', `
-       #include <color_fragment>
-       vec2 uvFace=gl_FragCoord.xy;
-       float brush=fract(sin(dot(uvFace,vec2(25.8,14.17)))*429.31);
-       diffuseColor.rgb*=.9+.15*brush;
+    shader.vertexShader='varying vec2 flange;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      flange = position.xy;
+    `);
+    shader.fragmentShader='varying vec2 flange;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      float radius=length(flange);
+      float groove=.55*sin(radius*12.)+.29*sin(radius*21.)+.16*sin(radius*36.);
+      float brush=groove*(1.-smoothstep(.13,.42,fwidth(radius)));
+      vec2 axis=normalize(flange + vec2(.0001));
+      float sheen=dot(axis,normalize(vViewPosition.xy+vec2(85.,130.)));
+      diffuseColor.rgb*=.73+.3*sheen*sheen+.07*brush;
+      roughnessFactor+=.035*brush;
     `);
   };
   const trim=surface(0x909399,.24,.64);
-  const black=surface(0x17181c,.31,.37);
+  const black=satin(T,surface(0x212226,.43,.31),.32);
   const red=surface(0xb9181f,.32);
   const rubber=surface(0x1d1d22,.72);
 
   // Loft closed hand-drawn horizontal sections with shared normals.
-  function loft(rings,mat,perimeter=320,N=156) {
+  function loft(rings,mat,perimeter=395,N=250) {
     const vertices=[],uv=[],indices=[];
     rings.forEach((points,k)=>{
       const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)),true,'centripetal');
       for(let j=0;j<=N;j++){
-        const p=curve.getPoint(j/N);
+        const p=curve.getPointAt(j/N);
         vertices.push(p.x,p.y,p.z);
-        uv.push(j/N*perimeter/44,p.y/44);
+        uv.push(j/N*Math.round(perimeter/44),p.y/44);
         if(k>0 && j>0) {
           const i=k*(N+1)+j;
           indices.push(i-N-2,i-N-1,i, i,i-1,i-N-2);
@@ -155,8 +165,48 @@ export function makeBody(T) {
   // Flat upper plates below the control wheels.
   box(-42.4,35.7,-27.8,59,3.4,24,1.65,shell);
   box(27.7,35.7,-28.9,27.5,3.4,23,1.6,shell);
-  box(-13,-4.1,-43.75,105,58,5.8,2.2,base);
-  box(-13,-4.4,-46.3,98,53,2.1,1.02,rubber);
+  // Rear monitor, hinge, rubber surround and a separate glossy cover glass.
+  box(0,-6,-43.1,91,56,4.8,2.1,gasket);
+  box(-1,-6,-45.05,87.2,54.6,4.7,2.25,shell);
+  box(-1,-6,-47.37,84.1,52,.86,.42,base);
+  box(-1,-6,-47.82,72.8,48.5,.33,.15,surface(0x111315,.19,.16));
+  for(const [y,h] of [[-24,14],[-6,21],[12,14]]){
+    add(new T.CylinderGeometry(2.34,2.34,h,28),black,44.92,y,-43.82);
+  }
+  // Local +X points right when looking at the rear of the camera.
+  const rear=new T.Group();
+  rear.rotation.y=pi;
+  body.add(rear);
+  function button(x,y,r,text,color='#f1f2f2',size=2.18) {
+    disk(x,y,42.94,r+.59,1.63,base,rear);
+    torus(r+.47,.28,43.78,gasket,x,y,rear);
+    disk(x,y,43.8,r,1.32,black,rear);
+    torus(r-.22,.19,44.4,black,x,y,rear);
+    if(text)mark(x,y,44.55,r*1.77,size,label(text,color),0,rear);
+  }
+  button(-36,27,3.55,'MENU');
+  button(61,27,3.62,'AF-ON');
+  button(73,27,3.62,'✱','#d5d5d6',3.48);
+  button(77,17.5,3,'⊞','#f6f6f7',3.73);
+  button(51.2,5.9,3.55,'INFO');
+  button(51.2,-23.9,3.55,'▶','#8eb8e6',3.2);
+  button(65,-23.9,3.55,'▥','#8eb8e6',3.25);
+  disk(59.5,-7.4,43.24,10.5,1.54,base,rear);
+  torus(10.22,.52,43.97,gasket,59.5,-7.4,rear);
+  disk(59.5,-7.4,44.36,9.44,1.45,black,rear);
+  torus(9.16,.4,44.92,black,59.5,-7.4,rear);
+  disk(59.5,-7.4,45.05,5.1,.46,gasket,rear);
+  disk(59.5,-7.4,45.43,4.54,1.04,shell,rear);
+  mark(59.5,-6.15,46.02,3.47,2.71,label('Q'),0,rear);
+  mark(59.5,-8.8,46.02,5.7,2.32,label('SET'),0,rear);
+  for(let i=0;i<4;i++){
+    const a=i*pi/2;
+    box(59.5+7.31*Math.sin(a),-7.4+7.31*Math.cos(a),45.12,2.15,.55,.21,.1,gasket,rear).rotation.z=-a;
+  }
+  for(let i=0;i<6;i++){
+    const a=i*pi/3;
+    disk(26+1.7*Math.sin(a),25+1.7*Math.cos(a),42.65,.45,.62,gasket,rear);
+  }
 
   // Viewfinder housing narrows toward the flash shoe.
   function finder(y,w,z) {
@@ -164,8 +214,19 @@ export function makeBody(T) {
       [w-1,z-2],[w,z-5],[w,-19],[w,-37],[w-1,-42],[w-4,-45],[0,-45],[-w+4,-45],[-w+1,-42],[-w,-37]].map(([x,d])=>[x,y,d]);
   }
   loft([finder(27,21,-2),finder(34,20.8,-1.85),finder(38.3,19.7,-2.6),finder(45,16.5,-6.4),finder(47.3,14,-8.6),finder(48.03,12.3,-10.8)],shell,155,92);
-  box(0,31,-46.7,41,30,12.7,5,rubber);
-  box(0,31,-52,34,23,4.15,1.95,gasket);
+  box(0,33.2,-46.7,40,24.4,12.7,5,rubber);
+  box(0,33.2,-52,34.2,19.5,4.15,1.95,gasket);
+  box(0,33.2,-54,31.1,16.7,.9,.42,black);
+  box(2.35,33.2,-54.36,20.3,14,.92,.45,gasket);
+  box(-11.28,33.2,-54.36,5.34,11.1,.92,.45,gasket);
+  box(2.35,33.2,-54.86,16.74,11.65,.23,.11,surface(0x171620,.14,.4));
+  mark(-2.35,33.2,55.01,16.7,11.6,(c,w,h)=>{
+    for(const x of [.29,.71]){
+      const g=c.createRadialGradient(w*x,h*.45,1,w*x,h*.45,h*.54);
+      g.addColorStop(0,'#f6c49d88');g.addColorStop(.32,'#a979933d');g.addColorStop(1,'#20132c00');
+      c.fillStyle=g;c.fillRect(0,0,w,h);
+    }
+  },0,rear);
   const logo=new Path2D('M53 3L49 18Q38 5 32 4C23 3 16 11 18 24C20 37 33 44 43 39Q48 37 53 31L56 34Q49 48 32 49C15 50 2 41 1 27C0 11 15 0 32 0Q43 0 53 3ZM55 17C66 10 78 10 85 13Q92 15 94 22L100 47H84L83 43C75 50 59 51 56 42Q52 30 79 26L78 22C76 13 64 16 58 21ZM80 30C69 33 69 42 76 42Q80 42 82 39ZM99 17L115 12L116 16Q127 9 135 12Q142 13 144 22L150 47H134L128 23Q126 16 117 21L123 47H107L101 19ZM167 11C181 11 191 19 192 29C193 40 184 49 170 49C156 49 146 41 146 30C146 19 156 11 167 11ZM165 15C159 15 161 25 163 32Q166 45 173 45C179 45 177 35 175 28Q171 15 165 15ZM190 17L206 12L207 16Q218 9 226 12Q233 13 235 22L241 47H225L219 23Q217 16 208 21L214 47H198L192 19Z');
   mark(0,41.67,-3.78,24.4,4.96,(c,w,h)=>{
     c.scale(w/241,h/49);c.fillStyle='#fafafa';c.fill(logo,'evenodd');
@@ -187,13 +248,13 @@ export function makeBody(T) {
 
   // Shutter socket and the front control dial.
   const shutter=new T.Group();
-  shutter.position.set(-63,32.2,10.4);shutter.rotation.x=-.66;
+  shutter.position.set(-63,32.2,10.4);shutter.rotation.x=-.55;
   body.add(shutter);
-  disk(0,0,-1.6,6.35,3.9,shell,shutter);
-  disk(0,0,.5,5.6,.63,gasket,shutter);
-  disk(0,0,.85,4.94,.72,black,shutter);
-  torus(5.74,.28,.74,band,0,0,shutter);
-  add(new T.SphereGeometry(1,32,14),black,0,0,1.05,shutter).scale.set(4.89,4.89,.95);
+  disk(0,0,-2.4,6.35,4.8,shell,shutter);
+  disk(0,0,.12,5.6,.44,gasket,shutter);
+  disk(0,0,.34,4.87,.51,black,shutter);
+  torus(5.74,.22,.19,band,0,0,shutter);
+  add(new T.SphereGeometry(1,32,14),surface(0x17171a,.54,.52),0,0,.51,shutter).scale.set(4.89,4.89,.46);
   const top=(x,y,z,r,d,m)=>{
     const a=disk(x,y,z,r,d,m);a.rotation.x=0;return a;
   };
@@ -257,10 +318,10 @@ export function makeBody(T) {
       void main(){
         vec2 uv=tex-.5;
         float angle=dot(uv,vec2(.57,.36))+eye.x*.39+eye.y*.38;
-        vec3 c=vec3(.012,.077,.105)+vec3(.01,.20,.19)*exp(-7.*pow(abs(angle+.23),2.));
-        c+=vec3(.11,.17,.32)*smoothstep(-.19,-.13,angle)*exp(-5.*abs(angle+.13));
+        vec3 c=vec3(.012,.077,.105)+vec3(.01,.116,.109)*exp(-7.*pow(abs(angle+.23),2.));
+        c+=vec3(.032,.05,.085)*smoothstep(-.19,-.13,angle)*exp(-5.*abs(angle+.13));
         c+=vec3(.20,.05,.15)*smoothstep(.08,.48,angle);
-        c+=vec3(.14,.11,.27)*exp(-35.*abs(angle+.09));
+        c+=vec3(.035,.024,.056)*exp(-22.*abs(angle+.09));
         c+=vec3(.012,.045,.07)*(1.-uv.y);
         c*=1.-.69*length(uv);
         c*=.56+.44*smoothstep(0.,.083,.5-max(abs(uv.x),abs(uv.y)));
@@ -272,15 +333,17 @@ export function makeBody(T) {
   for(const a of [38,142,212,270,328]){
     const x=Math.cos(a*pi/180)*29.92,y=Math.sin(a*pi/180)*29.92;
     disk(x,y,.03,1.73,.18,base);
-    disk(x,y,.145,1.42,.19,trim);
+    torus(1.52,.125,.14,trim,x,y);
+    disk(x,y,.145,1.33,.19,nickel);
     for(const turn of [0,pi/2])box(x,y,.291,2.08,.46,.11,.043,base).rotation.z=a*.12+turn;
   }
   disk(29.7,0,.07,1.32,.35,band);
   disk(29.7,0,.31,.97,.29,nickel);
   const gold=surface(0xe6b45e,.25,.54);
+  add(new T.RingGeometry(20.3,25.04,58,1,pi*1.26,pi*.48),black,0,0,-4.42);
   for(let j=0;j<12;j++){
     const a=(j-5.5)*.104;
-    disk(Math.sin(a)*22.7,-Math.cos(a)*22.7,-4.77,.57,4.32,gold);
+    disk(Math.sin(a)*22.7,-Math.cos(a)*22.7,-4.56,.57,1.44,gold);
   }
   return body;
 }
